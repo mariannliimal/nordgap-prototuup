@@ -3,6 +3,11 @@
    Kliendi kirjutatud tekst on märgitud data-oma ja seda ei tõlgita. Uue eestikeelse lause lisades lisa see ka siia. */
 (() => {
   const EN = {
+    "Lisa Exceli fail": "Add an Excel file",
+    "Lisa Exceli või CSV-fail": "Add an Excel or CSV file",
+    "Kirjuta kogus, lisa Exceli fail või ütle tellimus.": "Type a quantity, add an Excel file or say your order.",
+    "Vana .xls-faili ei saa lugeda. Salvesta see Excelis .xlsx-failina.": "Old .xls files can’t be read. Save it in Excel as an .xlsx file.",
+    "Faili ei saanud lugeda. Kopeeri read Excelist ja kleebi siia.": "The file couldn’t be read. Copy the lines from Excel and paste them here.",
     "Telli mitu toodet korraga, saada joonis või nimekiri ja saa pakkumine ettevõtte nimele.": "Order several products at once, send a drawing or a list and get a quote in your company’s name.",
     "Kirjuta kogus, kleebi nimekiri või ütle tellimus.": "Type a quantity, paste a list or say your order.",
     "Hinnapäring joonise järgi": "Quote from a drawing",

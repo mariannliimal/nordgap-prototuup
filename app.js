@@ -222,11 +222,31 @@
   function kleebiVaade() {
     const l = kleebi.read, n = l?.filter(korras).length;
     return `<div class="kleebi"><label class="vali">Tootekoodid ja kogused<textarea data-kleebi rows="4" placeholder="ASP60 must 120 m&#10;ASP60-NV must 12 tk&#10;AST22 valge 40">${e(kleebi.tekst)}</textarea></label>
-      <p class="tuhm t-sm">Kopeeri read Excelist või e-kirjast. Kui ühikut pole, loeme tükkidena.</p><div class="kleebi-teod"><button type="button" class="nupp2" data-kleebi-loe>Kontrolli nimekirja</button><label class="lisa-link fail-link"><input type="file" data-kleebi-fail accept=".csv,.txt">Ava CSV-fail</label></div><p role="status">${kleebi.teade}</p>
+      <p class="tuhm t-sm">Kopeeri read Excelist või e-kirjast. Kui ühikut pole, loeme tükkidena.</p><div class="kleebi-teod"><button type="button" class="nupp2" data-kleebi-loe>Kontrolli nimekirja</button><label class="lisa-link fail-link"><input type="file" data-kleebi-fail accept=".xlsx,.xls,.csv,.txt">Lisa Exceli või CSV-fail</label></div><p role="status">${kleebi.teade}</p>
       ${l?.length ? `<ul class="leitud">${l.map((r, i) => { const t = r.sku && toode(r.sku); return `<li class="${korras(r) ? '' : 'on-puudu'}">${t ? `<div><b>${e(t.nimi.replace(' · ', ', '))}</b><span class="tuhm t-sm"><span data-oma>${t.sku}</span>${r.ral ? `, <span data-oma>${e(r.ral)}</span>` : ''}</span></div><select data-kleebi-toon="${i}" aria-label="Viimistlus, ${t.sku}">${r.h < 0 ? '<option value="-1">Vali viimistlus</option>' : ''}${t.hinnad.map((h, j) => `<option value="${j}" ${j === r.h ? 'selected' : ''}>${e(toonNimi(h))}</option>`).join('')}</select><span class="arv">${r.arv ? `${r.m && t.hinnad[0].mm ? `<span class="tuhm">${nr(r.arv)} m</span> ` : ''}<b>${reaTk(r)} tk</b>` : '<span class="viga">Kogus puudub</span>'}</span>` : `<div><b data-oma>${e(r.rida)}</b></div><span class="viga">Koodi ei leidnud</span>`}</li>`; }).join('')}</ul>${n ? NUPP(`Lisa ${n} rida tellimusse`, 'type="button" data-kleebi-lisa') : ''}` : ''}</div>`;
   }
   const kleebiUus = () => { $('#kleebi').innerHTML = kleebi.lahti ? kleebiVaade() : ''; };
   const vajab = () => { const n = kleebi.read.filter(r => !korras(r)).length; kleebi.teade = n ? `${n} rida vajab täpsustamist.` : 'Kõik read on korras.'; };
+  // Exceli fail on zip: loeme esimese töölehe read brauseris, faili ei saadeta kuhugi
+  async function loeXlsx(buf) {
+    const v = new DataView(buf), u = new Uint8Array(buf), td = new TextDecoder(), f = {};
+    let i = u.length - 22; while (i >= 0 && v.getUint32(i, true) !== 0x06054b50) i--;
+    if (i < 0) throw new Error('zip');
+    for (let k = 0, p = v.getUint32(i + 16, true), n = v.getUint16(i + 10, true); k < n; k++) { const nl = v.getUint16(p + 28, true); f[td.decode(u.subarray(p + 46, p + 46 + nl))] = [v.getUint16(p + 10, true), v.getUint32(p + 20, true), v.getUint32(p + 42, true)]; p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true); }
+    const ava = async nimi => { const x = f[nimi]; if (!x) return ''; const a = x[2] + 30 + v.getUint16(x[2] + 26, true) + v.getUint16(x[2] + 28, true), osa = u.subarray(a, a + x[1]); return x[0] ? new Response(new Blob([osa]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : td.decode(osa); };
+    const xml = s => new DOMParser().parseFromString(s, 'application/xml'), tekst = el => [...el.getElementsByTagName('t')].map(x => x.textContent).join('');
+    const ss = [...xml(await ava('xl/sharedStrings.xml') || '<a/>').getElementsByTagName('si')].map(tekst), leht = Object.keys(f).filter(x => /^xl\/worksheets\/[^/]+\.xml$/.test(x)).sort()[0];
+    if (!leht) throw new Error('leht');
+    return [...xml(await ava(leht)).getElementsByTagName('row')].map(r => [...r.getElementsByTagName('c')].map(c => { const t = c.getAttribute('t'), w = c.getElementsByTagName('v')[0]?.textContent ?? ''; return t === 's' ? ss[+w] ?? '' : t === 'inlineStr' ? tekst(c) : w; }).filter(Boolean).join(' ')).join('\n');
+  }
+  async function kleebiFail(fail) {
+    const nimi = fail.name.toLowerCase(); let tekst = null, teade = '';
+    if (nimi.endsWith('.xls')) teade = 'Vana .xls-faili ei saa lugeda. Salvesta see Excelis .xlsx-failina.';
+    else try { tekst = nimi.endsWith('.xlsx') ? await loeXlsx(await fail.arrayBuffer()) : await fail.text(); } catch { teade = 'Faili ei saanud lugeda. Kopeeri read Excelist ja kleebi siia.'; }
+    kleebi.lahti = true; $('#kleebi').hidden = false; $('[data-kleebi-ava]')?.setAttribute('aria-expanded', 'true');
+    if (tekst == null) { kleebi.teade = teade; kleebiUus(); } else { kleebi.tekst = tekst.trim(); kleebiLoe(); }
+    $('[data-kleebi]')?.focus({ preventScroll: true }); $('#kleebi').scrollIntoView({ block: 'nearest' });
+  }
   function kleebiLoe() { kleebi.read = kleebi.tekst.split(/\r?\n/).filter(x => /\d/.test(x)).map(loeRida); if (kleebi.read.length) vajab(); else kleebi.teade = 'Kleebi vähemalt üks rida koodi ja kogusega.'; kleebiUus(); }
   function lisaRida(r) { if (toode(r.sku).hinnad[r.h].k !== 'ral') r.ral = ''; const s = korv.find(x => x.sku === r.sku && x.h === r.h && (x.ral || '') === (r.ral || '')); if (s) { s.tk += r.tk; delete s.m; } else korv.push({ sku: r.sku, h: r.h, tk: r.tk, ral: r.ral || '' }); }
   const uuesti = v => { hoia('korv', korv); const y = scrollY; joonista(false); scrollTo(0, y); $(v)?.focus({ preventScroll: true }); };
@@ -261,8 +281,8 @@
     kiirtellimus(_, p) {
       const l = otsi({ pind: p.pind, led: p.led, q: p.q }), P = PINNAD.find(x => x[0] === p.pind);
       const osad = P ? [[P[1], l]] : PINNAD.map(([k, n]) => [n, l.filter(t => t.ryhmad[0] === k)]).filter(x => x[1].length), eelmine = loe('eelmine', []);
-      return `<div class="leht-pea"><h1 class="t-h1">Ärikliendile</h1><p class="t-lg tuhm">Telli mitu toodet korraga, saada joonis või nimekiri ja saa pakkumine ettevõtte nimele.</p></div><nav class="paringu-tee on-kolm" aria-label="Ärikliendi valikud">${[['#/kiirtellimus?pind=ceiling', 'Kiirtellimus', 'Kirjuta kogus, kleebi nimekiri või ütle tellimus.', 1], ['#/paring?vaba=1', 'Hinnapäring joonise järgi', 'Lisa fail ja kontakt, valmis.'], ['#/edasimuujale', 'Edasimüüjale', 'Hakka Nordgapi edasimüüjaks.']].map(x => `<a href="${x[0]}" ${x[3] ? 'aria-current="true"' : ''}><strong>${x[1]}</strong><span>${x[2]}</span></a>`).join('')}</nav><div class="pood">${kylg('kiirtellimus', p)}<div class="pood-sisu">
-        <div class="filtrid"><fieldset class="valik2"><legend>Kogus</legend>${[['tk', 'Tükkides'], ['m', 'Meetrites']].map(x => `<label><input type="radio" name="yhik" value="${x[0]}" ${x[0] === moot ? 'checked' : ''}><span>${x[1]}</span></label>`).join('')}</fieldset><form data-filter>${valik('led', 'LED-kanal', LED, p.led)}</form><button type="button" class="nupp2" data-kleebi-ava aria-expanded="${kleebi.lahti}" aria-controls="kleebi">Kleebi nimekiri</button><button type="button" class="nupp2" data-raagi="ava" aria-controls="raagi" aria-expanded="${document.body.dataset.raagi === '1'}">${MIKROFON}<span>Ütle tellimus</span></button>${vaade('kiirtellimus', p)}</div>
+      return `<div class="leht-pea"><h1 class="t-h1">Ärikliendile</h1><p class="t-lg tuhm">Telli mitu toodet korraga, saada joonis või nimekiri ja saa pakkumine ettevõtte nimele.</p></div><nav class="paringu-tee on-kolm" aria-label="Ärikliendi valikud">${[['#/kiirtellimus?pind=ceiling', 'Kiirtellimus', 'Kirjuta kogus, lisa Exceli fail või ütle tellimus.', 1], ['#/paring?vaba=1', 'Hinnapäring joonise järgi', 'Lisa fail ja kontakt, valmis.'], ['#/edasimuujale', 'Edasimüüjale', 'Hakka Nordgapi edasimüüjaks.']].map(x => `<a href="${x[0]}" ${x[3] ? 'aria-current="true"' : ''}><strong>${x[1]}</strong><span>${x[2]}</span></a>`).join('')}</nav><div class="pood">${kylg('kiirtellimus', p)}<div class="pood-sisu">
+        <div class="filtrid"><fieldset class="valik2"><legend>Kogus</legend>${[['tk', 'Tükkides'], ['m', 'Meetrites']].map(x => `<label><input type="radio" name="yhik" value="${x[0]}" ${x[0] === moot ? 'checked' : ''}><span>${x[1]}</span></label>`).join('')}</fieldset><form data-filter>${valik('led', 'LED-kanal', LED, p.led)}</form><button type="button" class="nupp2" data-kleebi-ava aria-expanded="${kleebi.lahti}" aria-controls="kleebi">Kleebi nimekiri</button><label class="nupp2 fail-link"><input type="file" data-kleebi-fail accept=".xlsx,.xls,.csv,.txt">Lisa Exceli fail</label><button type="button" class="nupp2" data-raagi="ava" aria-controls="raagi" aria-expanded="${document.body.dataset.raagi === '1'}">${MIKROFON}<span>Ütle tellimus</span></button>${vaade('kiirtellimus', p)}</div>
         <div id="kleebi" ${kleebi.lahti ? '' : 'hidden'}>${kleebi.lahti ? kleebiVaade() : ''}</div>
         ${!korv.length && eelmine.length ? `<p class="eelmine"><span>${eelmine.length} rida eelmisest päringust</span><button type="button" class="lisa-link" data-eelmine>Lisa samad tooted</button></p>` : ''}
         ${p.q ? `<p class="eelmine"><span>Otsing: ${e(p.q)}</span><a class="lisa-link" href="${poeUrl('kiirtellimus', p, { q: '' })}">Eemalda otsing</a></p>` : ''}
@@ -599,7 +619,7 @@
     const t = ev.target;
     if (t.name === 'yhik') { moot = t.value; hoia('moot', moot); uuesti(`[name=yhik][value=${moot}]`); }
     else if (t.dataset.kleebiToon) { const i = t.dataset.kleebiToon; kleebi.read[i].h = +t.value; vajab(); kleebiUus(); $(`[data-kleebi-toon="${i}"]`).focus(); }
-    else if (t.dataset.kleebiFail != null) t.files[0]?.text().then(x => { kleebi.tekst = x.trim(); kleebiLoe(); });
+    else if (t.dataset.kleebiFail != null) { if (t.files[0]) kleebiFail(t.files[0]); }
     else if (t.dataset.kogus) { const i = +t.dataset.kogus, n = Math.ceil(arvuks(t.value)); if (n) { korv[i].tk = Math.min(99999, n); delete korv[i].m; } uuesti(`[data-kogus="${i}"]`); }
     else if (t.dataset.riik != null) {
       riik = t.value; hoia('riik', riik); const id = t.id, y = scrollY, o = $('[data-ost]'), vana = o && ['m', 'tk', 'ral'].filter(n => o[n]).map(n => [n, o[n].value]);
