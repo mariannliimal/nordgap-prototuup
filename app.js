@@ -357,20 +357,21 @@
     u.hidden = !leiud.length; x.setAttribute('aria-expanded', !!leiud.length); if (aktiivne >= 0) x.setAttribute('aria-activedescendant', 'firma-' + aktiivne); else x.removeAttribute('aria-activedescendant');
     $('#firma-abi').textContent = teade || FIRMA_ABI();
   }
-  async function otsiFirmat(s) {
-    otsija?.abort(); leiud = []; aktiivne = -1; const q = s.trim(), nr = onKmkr(q);
-    if (nr && !nr.startsWith('EE')) {
-      const l = KMKR[nr]; if (l) { leiud = [{ nimi: l[0], aadress: l[1], kmkr: nr, riik: nr.slice(0, 2).replace('EL', 'GR') }]; aktiivne = 0; naitaLeide(); }
-      else naitaLeide(l === null ? 'Number kehtib, aga see riik nime ei avalda. Sisesta nimi ise.' : 'Prototüüp seda numbrit kontrollida ei saa. Sisesta andmed ise.');
-      return;
-    }
-    if (q.length < 3) { naitaLeide(); return; }
+  async function registrist(q, signal) { // viskab AbortErrori, kui otsing on vahepeal uuendatud
+    const nr = onKmkr(q);
+    if (nr && !nr.startsWith('EE')) { const l = KMKR[nr]; return l ? [{ nimi: l[0], aadress: l[1], kmkr: nr, riik: nr.slice(0, 2).replace('EL', 'GR') }] : []; }
+    if (q.length < 3) return [];
     if (!registrita) try {
-      otsija = new AbortController(); const v = await fetch('https://ariregister.rik.ee/est/api/autocomplete?q=' + encodeURIComponent(q), { signal: otsija.signal }); if (!v.ok) throw new Error(v.status);
-      leiud = ((await v.json()).data || []).filter(f => f.status === 'R').slice(0, 6).map(f => ({ nimi: f.name, kood: String(f.reg_code), aadress: lyhiAadress(f.legal_address, f.zip_code), riik: 'EE' }));
-    } catch (viga) { if (viga.name === 'AbortError') return; registrita = true; }
-    if (registrita) leiud = FIRMAD.filter(f => (f.nimi + ' ' + f.kood).toLowerCase().includes(q.toLowerCase())).slice(0, 6);
-    if (leiud.length) aktiivne = 0; naitaLeide(leiud.length ? '' : registrita ? '' : 'Sellist ettevõtet ei leidnud. Kontrolli nime või sisesta andmed ise.');
+      const v = await fetch('https://ariregister.rik.ee/est/api/autocomplete?q=' + encodeURIComponent(q), { signal }); if (!v.ok) throw new Error(v.status);
+      return ((await v.json()).data || []).filter(f => f.status === 'R').slice(0, 6).map(f => ({ nimi: f.name, kood: String(f.reg_code), aadress: lyhiAadress(f.legal_address, f.zip_code), riik: 'EE' }));
+    } catch (viga) { if (viga.name === 'AbortError') throw viga; registrita = true; }
+    return FIRMAD.filter(f => (f.nimi + ' ' + f.kood).toLowerCase().includes(q.toLowerCase())).slice(0, 6);
+  }
+  async function otsiFirmat(s) {
+    otsija?.abort(); otsija = new AbortController(); leiud = []; aktiivne = -1; const q = s.trim(), nr = onKmkr(q);
+    try { leiud = await registrist(q, otsija.signal); } catch { return; }
+    if (leiud.length) { aktiivne = 0; naitaLeide(); return; }
+    naitaLeide(nr && !nr.startsWith('EE') ? (KMKR[nr] === null ? 'Number kehtib, aga see riik nime ei avalda. Sisesta nimi ise.' : 'Prototüüp seda numbrit kontrollida ei saa. Sisesta andmed ise.') : q.length < 3 || registrita ? '' : 'Sellist ettevõtet ei leidnud. Kontrolli nime või sisesta andmed ise.');
   }
 
   function summa(read = korv) { // tarneloogika on sama mis poes (src/scripts/quote.ts), summad liidetakse kuvatud hindadest
@@ -477,7 +478,10 @@
   // Jagatav versioon hoiab selle abil vastused alles, kui artefakt uueneb
   // Räägitud tellimus (raagi.js) kasutab sama korvi ja sama reegleid
   const siinToode = () => { const m = TEE.hash.match(/^#\/toode\/([^?]+)/), t = m && toode(decodeURIComponent(m[1])); return t ? t.sku : info; };
-  window.POOD = { kirjeldus, kysi: (lisa, sku) => { const u = '#/paring' + (sku ? '?toode=' + sku : ''); abi = { ...uusAbi(), v: { ...abi.v, lisa }, teema: sku || '' }; if (TEE.hash === u) joonista(false); else TEE.hash = u; }, e, IK, nr, toode, toonNimi, loeRida, arvuks, tukke, korv: () => korv, siin: siinToode, toon: () => { if (TEE.hash.startsWith('#/toode/')) return toon; const v = $('[data-info-ost] select')?.value; return v ? +v : -1; }, lisatud: naitaLisatud, peidaLisatud, pildid: t => [t.joonised[0], t.fotod[0]].filter(Boolean).slice(0, 1).map(f => pilt(f, '-s'))[0] || '', varvid: k => (TOONID.find(x => x[0] === k) || [, , '#F4F4F4'])[2], varv: s => (/\bRAL\b/i.test(s) ? 'ral' : (VARVID.find(x => x[1].test(s)) || [''])[0]), lisa: lisaRida, sea: x => { korv = x; }, mine: h => { TEE.hash = h; }, uuenda: () => { if (TEE.hash.startsWith('#/tellimus')) uuesti(); else { hoia('korv', korv); varskenda(); $$('[data-kylg]').forEach(y => y.innerHTML = kylgArv(y.dataset.kylg)); pais(); } } };
+  // Vestluses kogutud andmed lähevad samasse vormi, mis on tellimuse lehel
+  const vormi = d => { klient = d.kes || klient; hoia('klient', klient); ettevote = klient !== 'era' && d.firma?.aadress ? d.firma : null; kasitsi = klient !== 'era' && !!d.firma && !ettevote; koht = d.koht || 'objekt'; muudab = !!tuttav; mustand = { ...mustand, nimi: d.nimi || '', epost: d.epost || '', tel: d.tel || '', linn: d.linn || '', muuriik: d.muuriik || '', firma: kasitsi ? d.firma.nimi : '' }; };
+  window.POOD = { eristab, alates: t => { const x = alates(t); return x == null ? '' : `${eur(hindKm(x))}/tk`; }, riik: () => riik, riigiNimi, tuttav: () => tuttav, firmad: q => registrist(q).catch(() => []), vormi,
+    saada: d => { vormi(d); mustand = {}; lopetaTellimus(); pais(); TEE.hash = '#/tanan/tellimus'; }, kokku: () => { const s = summa(); return { tooted: eur(s.tooted), tarne: s.tarne == null ? 'selgub pakkumises' : eur(s.tarne), kokku: eur(s.kokku) }; }, kirjeldus, kysi: (lisa, sku) => { const u = '#/paring' + (sku ? '?toode=' + sku : ''); abi = { ...uusAbi(), v: { ...abi.v, lisa }, teema: sku || '' }; if (TEE.hash === u) joonista(false); else TEE.hash = u; }, e, IK, nr, toode, toonNimi, loeRida, arvuks, tukke, korv: () => korv, siin: siinToode, toon: () => { if (TEE.hash.startsWith('#/toode/')) return toon; const v = $('[data-info-ost] select')?.value; return v ? +v : -1; }, lisatud: naitaLisatud, peidaLisatud, pildid: t => [t.joonised[0], t.fotod[0]].filter(Boolean).slice(0, 1).map(f => pilt(f, '-s'))[0] || '', varvid: k => (TOONID.find(x => x[0] === k) || [, , '#F4F4F4'])[2], varv: s => (/\bRAL\b/i.test(s) ? 'ral' : (VARVID.find(x => x[1].test(s)) || [''])[0]), lisa: lisaRida, sea: x => { korv = x; }, mine: h => { TEE.hash = h; }, uuenda: () => { if (TEE.hash.startsWith('#/tellimus')) uuesti(); else { hoia('korv', korv); varskenda(); $$('[data-kylg]').forEach(y => y.innerHTML = kylgArv(y.dataset.kylg)); pais(); } } };
   window.VORM = { saa: () => ({ abi, mustand }), pane: x => { if (x?.abi) { abi = x.abi; mustand = x.mustand || {}; joonista(false); } } };
 
   /* Tagasitee kõigil alamlehtedel: avaleht, ülemine leht, praegune leht */
@@ -613,6 +617,7 @@
   });
   // Kontaktandmed ja märkused jäävad alles, kui muutub kogus, riik, klienditüüp või leht. Ainult mälus, brauserisse ei salvestata.
   let mustand = {};
+  const lopetaTellimus = () => { muudab = false; hoia('eelmine', korv); korv = []; hoia('korv', korv); };
   const meelde = x => { if (x.name && !['file', 'radio', 'checkbox'].includes(x.type) || x.name === 'kes') mustand[x.name] = x.value; };
   function taasta() { $$('[data-vorm] input:not([type=file]), [data-vorm] textarea').forEach(x => { if (x.type === 'radio') { if (x.name === 'kes') x.checked = mustand.kes === x.value; } else if (mustand[x.name]) x.value = mustand[x.name]; }); }
   function failid() { $('[data-failid]').innerHTML = [...$('[name=fail]').files].map((x, i) => `<li><span data-oma>${e(x.name)}</span><button type="button" class="lisa-link" data-failiks="${i}" aria-label="Eemalda ${e(x.name)}">Eemalda</button></li>`).join(''); }
@@ -650,7 +655,7 @@
       mustand = {}; if (f.dataset.vorm !== 'tellimus') abi = uusAbi();
       if (f.dataset.vorm === 'tellimus') {
         if (!tuttav || muudab) { if (meeles) hoia('tuttav', tuttav = { riik, klient, ettevote: klient === 'era' ? null : ettevote, koht, ...Object.fromEntries(VALJAD.map(k => [k, f[k]?.value.trim() || ''])) }); else if (tuttav) { tuttav = null; try { localStorage.removeItem('ng-tuttav'); } catch {} } }
-        muudab = false; hoia('eelmine', korv); korv = []; hoia('korv', korv);
+        lopetaTellimus();
       }
       TEE.hash = '#/tanan/' + f.dataset.vorm;
     }
