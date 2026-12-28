@@ -187,7 +187,8 @@ Sentence: ${JSON.stringify(lause)}`;
   }
 
   /* Mikrofon */
-  const jarg = [], SR = window.SpeechRecognition || window.webkitSpeechRecognition; let kuulaja = null;
+  const jarg = [], SR = window.SpeechRecognition || window.webkitSpeechRecognition; let kuulaja = null, vaikus = 0;
+  const SAFARI = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent); // Safari kuulab Apple'i dikteerimisega: eesti keelt seal ei ole ja lõplikku tulemust ei pruugi tulla
   const lause = t => { if (motleb) jarg.push(t); else loe(t); };
   const onMikrofon = () => !!(dikt || SR && !katki);
   function seis(on, t = '') { alustab = false; kuulab = on; paus = false; if (!on) elav = ''; if (t) { teade = t; lahti = true; } else if (on) { tehtud = []; tekst = ''; vastus = null; } joonista(); }
@@ -200,8 +201,8 @@ Sentence: ${JSON.stringify(lause)}`;
     if (dikt) { dikt.start({ language: window.KEEL.on === 'en' ? 'en' : 'et' }).then(() => seis(true), viga => { const k = viga?.code; if (k === 'stopped' || !alustab) { alustab = false; joonista(); return; } if (k === 'not_granted') dikt = null; seis(false, k === 'unavailable' ? 'Selles keeles siin rääkida ei saa. Kirjuta oma soov siia.' : keeld); }); return; }
     kuulaja = new SR(); kuulaja.lang = window.KEEL.on === 'en' ? 'en-GB' : 'et-EE'; kuulaja.continuous = true; kuulaja.interimResults = true;
     kuulaja.onstart = () => { if (alustab) seis(true); };
-    kuulaja.onresult = ev => { let v = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) lause(t); else v += t; } naitaElav(v); };
-    kuulaja.onerror = ev => { if (ev.error === 'no-speech' || ev.error === 'aborted') return; if (ev.error !== 'not-allowed') katki = true; seis(false, keeld); }; kuulaja.onend = ev => { if (!kuulab || ev.target !== kuulaja) return; if (document.hidden) peatus(); else try { kuulaja.start(); } catch { peatus(); } }; // brauser lõpetab vaikuse järel, siis jätkame
+    kuulaja.onresult = ev => { let v = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) lause(t); else v += t; } naitaElav(v); clearTimeout(vaikus); if (SAFARI && v.trim()) vaikus = setTimeout(() => { if (!kuulab || elav !== v) return; naitaElav(''); lause(v); try { kuulaja.abort(); } catch {} }, 1600); };
+    kuulaja.onerror = ev => { if (ev.error === 'no-speech' || ev.error === 'aborted') return; if (!/not-allowed|language-not-supported/.test(ev.error)) katki = true; const et = kuulaja.lang === 'et-EE'; seis(false, ev.error === 'language-not-supported' || SAFARI && et && ev.error === 'service-not-allowed' ? 'Safari ei kuula eesti keelt. Ava leht Chrome’is või kirjuta oma soov siia.' : SAFARI && ev.error === 'service-not-allowed' ? 'Lülita Maci seadetes sisse dikteerimine või kirjuta oma soov siia.' : keeld); }; kuulaja.onend = ev => { if (!kuulab || ev.target !== kuulaja) return; if (document.hidden) peatus(); else try { kuulaja.start(); } catch { peatus(); } }; // brauser lõpetab vaikuse järel, siis jätkame
     try { kuulaja.start(); } catch { seis(false, keeld); }
   }
 

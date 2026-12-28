@@ -3,6 +3,8 @@
    Kliendi kirjutatud tekst on märgitud data-oma ja seda ei tõlgita. Uue eestikeelse lause lisades lisa see ka siia. */
 (() => {
   const EN = {
+    "Safari ei kuula eesti keelt. Ava leht Chrome’is või kirjuta oma soov siia.": "Safari can’t listen in Estonian. Open the page in Chrome or type your request here.",
+    "Lülita Maci seadetes sisse dikteerimine või kirjuta oma soov siia.": "Turn on Dictation in your Mac settings or type your request here.",
     "Lisa Exceli fail": "Add an Excel file",
     "Lisa Exceli või CSV-fail": "Add an Excel or CSV file",
     "Kirjuta kogus, lisa Exceli fail või ütle tellimus.": "Type a quantity, add an Excel file or say your order.",
