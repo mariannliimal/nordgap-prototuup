@@ -1,0 +1,436 @@
+/* Nordgapi prototüüp. Ühised tokenid ja põhinupp on Nordhelast, brändivärvid Nordgapi CVI-st (repo global.css).
+   Brand → Alias → Mapped, komponendid kasutavad ainult Mapped-tokeneid. */
+:root {
+  /* Brand */
+  --kriit-50: #FEFEFE; --kriit-500: #F4F3F0;
+  --kivi-500: #E4E1DA;
+  --liiv-200: #E9E1D2; --liiv-500: #C9B48F;
+  --grafiit-400: #434343; --grafiit-500: #141414; --grafiit-600: #101010;
+  --hall-50: #EFEFEE; --hall-300: #9D9C99; --hall-400: #7D7B77; --hall-500: #5C5A55;
+  --mets-100: #DFE6E2; --mets-500: #2E4A3F; --mets-700: #1C2724;
+  --valgus-500: #D99A3E; --alu-300: #D8DBDB;
+  --savi-50: #F6ECEA; --savi-500: #A03D2B;
+  --sammal-50: #EDF0EC; --sammal-500: #4A6B3F;
+  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-32: 32px; --space-64: 64px; --space-128: 128px;
+
+  /* Alias */
+  --base-50: var(--kriit-50); --base-500: var(--kriit-500);
+  --tertiary-500: var(--kivi-500);
+  --accent-200: var(--liiv-200); --accent-500: var(--liiv-500);
+  --primary-400: var(--grafiit-400); --primary-500: var(--grafiit-500); --primary-600: var(--grafiit-600);
+  --neutral-50: var(--hall-50); --neutral-300: var(--hall-300); --neutral-400: var(--hall-400); --neutral-500: var(--hall-500);
+  --secondary-100: var(--mets-100); --secondary-500: var(--mets-500); --secondary-700: var(--mets-700);
+  --light-500: var(--valgus-500);
+  --error-50: var(--savi-50); --error-500: var(--savi-500);
+  --success-50: var(--sammal-50); --success-500: var(--sammal-500);
+
+  /* Mapped */
+  --surface-default: var(--base-500);
+  --surface-raised: var(--base-50);
+  --surface-subtle: var(--tertiary-500);
+  --surface-neutral-subtle: var(--neutral-50);
+  --surface-accent-subtle: var(--accent-200);
+  --surface-action-default: var(--primary-500);
+  --surface-action-hover: var(--primary-400);
+  --surface-action-pressed: var(--primary-600);
+  --surface-action-disabled: var(--tertiary-500);
+  --surface-success: var(--success-50);
+  --text-default: var(--primary-500);
+  --text-muted: var(--neutral-500);
+  --text-on-action: var(--base-50);
+  --text-link: var(--secondary-500);
+  --text-disabled: var(--neutral-300);
+  --text-error: var(--error-500);
+  --text-success: var(--success-500);
+  --border-default: var(--tertiary-500);
+  --border-strong: var(--primary-500);
+  --border-control: var(--neutral-400);
+  --border-focus: var(--primary-500);
+  --icon-success: var(--success-500);
+  --icon-default: var(--primary-500);
+  --icon-inverse: var(--base-50);
+  --surface-inverse: var(--primary-500);
+  --surface-brand: var(--secondary-500); --surface-brand-subtle: var(--secondary-100); --surface-night: var(--secondary-700);
+  --text-brand: var(--secondary-500); --text-on-brand: var(--base-50); --light-line: var(--light-500);
+  --gap-xs: var(--space-4); --gap-sm: var(--space-8); --gap-md: var(--space-16); --gap-lg: var(--space-32); --gap-xl: var(--space-64);
+  --pad-sm: var(--space-8); --pad-md: var(--space-12); --pad-lg: var(--space-16); --pad-xl: var(--space-32); --pad-2xl: var(--space-64);
+  --layout-block: var(--space-64); --layout-section: var(--space-128);
+  --serv: var(--pad-xl);
+  --pais-h: 80px; --riba-h: 0px;
+  --kalle: 0.7085; /* logo N-i kaldjoon: samm rõhtsalt ühe kõrguseühiku kohta */
+}
+@media (max-width: 899px) { :root { --serv: var(--pad-lg); --pais-h: 56px; --layout-section: var(--space-64); } }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--pais-h) + var(--riba-h)); }
+body { margin: 0; background: var(--surface-raised); color: var(--text-default); font: 400 16px/26px Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; border-radius: 0; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.hype { position: absolute; left: -999px; top: 0; background: var(--surface-action-default); color: var(--text-on-action); padding: var(--pad-md) var(--pad-lg); z-index: 100; }
+.hype:focus { left: 0; }
+
+/* Tekstistiilid */
+.t-display { font-size: clamp(40px, 5vw, 72px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 400; }
+.t-h1 { font-size: clamp(32px, 3.9vw, 56px); line-height: 1.14; letter-spacing: -0.02em; font-weight: 400; }
+.t-h2 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 400; }
+.t-h3 { font-size: 28px; line-height: 32px; letter-spacing: -0.02em; font-weight: 400; }
+.t-h4 { font-size: 20px; line-height: 23px; letter-spacing: -0.02em; font-weight: 400; }
+.t-lg { font-size: 20px; line-height: 32px; }
+.t-sm { font-size: 14px; line-height: 22px; }
+.t-label { font-weight: 500; letter-spacing: 0.01em; line-height: 22px; }
+.t-label-sm { font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: 0.01em; }
+.t-code { font: 400 14px/20px "IBM Plex Mono", ui-monospace, monospace; }
+.tuhm { color: var(--text-muted); }
+
+/* Nupud */
+.nupp { display: inline-flex; height: 48px; align-items: stretch; color: var(--text-on-action); font-weight: 500; letter-spacing: 0.01em; white-space: nowrap; --n: var(--surface-action-default); }
+.nupp > span { background: var(--n); display: flex; align-items: center; justify-content: center; padding: 0 var(--pad-sm) 0 var(--pad-xl); flex: 1; transition: background .15s; }
+/* Kaldots katab sildi pinda 1 px võrra, muidu jääb kahe osa vahele peen püstjoon. */
+.nupp > i { width: 77px; margin-left: -1px; background: var(--n); transition: background .15s; position: relative;
+  clip-path: polygon(0 0, 0 100%, 35px 100%, 1px 0, 6px 0, 100% 0, 100% 100%, 40px 100%, 6px 0); }
+.nupp > i::after { content: ""; position: absolute; left: 42px; top: 17px; width: 20px; height: 14px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M0 7h18M12 1l6 6-6 6' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M0 7h18M12 1l6 6-6 6' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat; }
+.nupp:hover { --n: var(--surface-action-hover); }
+.nupp:active { --n: var(--surface-action-pressed); }
+.nupp[disabled] { --n: var(--surface-action-disabled); color: var(--text-disabled); cursor: default; }
+.nupp-lai { display: flex; width: 100%; }
+.nupp2 { display: inline-flex; height: 48px; align-items: center; justify-content: center; padding: 0 var(--pad-xl); border: 1px solid var(--border-strong); font-weight: 500; letter-spacing: 0.01em; background: var(--surface-raised); white-space: nowrap; transition: background .15s; }
+.nupp2:hover { background: var(--surface-subtle); }
+.link { display: inline-flex; align-items: center; gap: var(--gap-sm); min-height: 44px; font-weight: 500; letter-spacing: 0.01em; }
+.link::after { content: ""; width: 14px; height: 10px; background: currentColor; transition: transform .15s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M0 5h12M8 1l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M0 5h12M8 1l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat; }
+.link:hover { color: var(--text-link); }
+.link:hover::after { transform: translateX(4px); }
+.tekstilink { text-decoration: underline; text-underline-offset: 3px; }
+.tekstilink:hover { color: var(--text-link); }
+
+.sisu { padding: 0 var(--serv); }
+/* Päis */
+.pais { position: sticky; top: 0; z-index: 30; height: var(--pais-h); display: flex; align-items: center; background: var(--surface-raised); border-bottom: 1px solid var(--border-default); padding: 0 var(--serv); gap: var(--gap-lg); }
+.on-avaleht .pais:not(.on-keritud):not(.on-lahti) { border-color: transparent; }
+.pais-logo { color: var(--text-brand); display: flex; align-items: center; min-height: 44px; }
+.pais-logo svg { height: 23px; width: auto; display: block; }
+.pais-nav { display: flex; gap: var(--gap-lg); flex: 1; }
+.pais-nav a { min-height: 44px; display: flex; align-items: center; font-weight: 500; letter-spacing: .01em; white-space: nowrap; }
+.pais-parem { display: flex; align-items: center; gap: var(--gap-md); }
+.riik-vali { display: flex; align-items: center; gap: var(--gap-sm); font-size: 14px; }
+.riik-vali select { border: 0; background: none; min-height: 44px; font-weight: 500; max-width: 150px; cursor: pointer; }
+.otsi { display: flex; align-items: center; gap: var(--gap-sm); width: 256px; height: 44px; border-bottom: 1px solid var(--border-control); }
+.otsi:focus-within { border-bottom: 2px solid var(--border-focus); }
+.otsi input { border: 0; background: none; flex: 1; min-width: 0; height: 100%; font-size: 14px; outline: none; }
+.otsi input::placeholder { color: var(--text-muted); opacity: 1; }
+.ikoon { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--gap-xs); font-weight: 500; font-size: 14px; }
+.pais-menyy { display: none; }
+.menyy { position: fixed; inset: var(--pais-h) 0 0 0; z-index: 25; background: var(--surface-raised); padding: var(--pad-lg); overflow: auto; display: flex; flex-direction: column; gap: var(--gap-lg); }
+.menyy nav a { display: flex; align-items: center; min-height: 52px; font-size: 20px; letter-spacing: -.02em; }
+.menyy .otsi { width: 100%; height: 48px; } .menyy .otsi input { font-size: 16px; }
+@media (max-width: 1279px) { .pais .riik-vali { display: none; } }
+@media (max-width: 1099px) { .pais-nav, .pais .otsi { display: none; } .pais-menyy { display: inline-flex; } .pais-logo { flex: 1; } }
+@media (max-width: 899px) { .pais-logo svg { height: 16px; } .pais-parem { gap: 0; margin-right: -12px; } }
+
+.jaotis { padding: var(--layout-section) var(--serv) 0; }
+.jaotis-pea { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--gap-lg); margin-bottom: var(--gap-lg); flex-wrap: wrap; }
+.jaotis-pea > div { max-width: 720px; display: grid; gap: var(--gap-md); }
+
+/* Avaosa: foto jääb, aga näitab nüüd, mis profiil mille tekitab */
+.ava { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: clamp(620px, calc(100vh - var(--pais-h) - 64px), 900px); }
+.ava-tekst { padding: var(--pad-xl) var(--serv); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--gap-lg); }
+.ava-tekst .t-lg { max-width: 520px; color: var(--text-muted); }
+.ava-teod { display: flex; gap: var(--gap-lg); align-items: center; flex-wrap: wrap; }
+.ava-kuva { position: relative; overflow: hidden; background: var(--surface-night); container-type: size; height: 100%; aspect-ratio: 10 / 11; max-width: 56vw; }
+.ava-foto { position: absolute; left: 0; width: 100%; aspect-ratio: 3 / 5; top: calc((100cqh - 100cqw * 5 / 3) * .47); }
+.ava-foto img { width: 100%; height: 100%; }
+.punkt { position: absolute; display: flex; align-items: center; min-height: 44px; transform: translateY(-50%); color: var(--text-default); }
+.punkt i { width: 12px; height: 12px; background: var(--surface-raised); flex: none; transform: translateX(-6px); }
+.punkt span { background: var(--surface-raised); padding: 8px 12px; font-weight: 500; font-size: 14px; line-height: 20px; margin-left: 2px; display: flex; gap: var(--gap-sm); white-space: nowrap; transition: background .15s, color .15s; }
+.punkt b { font-weight: 400; color: var(--text-muted); }
+.punkt span { display: grid; gap: 0; }
+.punkt:hover span { background: var(--surface-action-default); color: var(--text-on-action); } .punkt:hover b { color: inherit; }
+@media (max-width: 899px) { .ava { display: flex; flex-direction: column-reverse; height: auto; } .ava-kuva { height: auto; width: 100%; max-width: none; } .ava-tekst { gap: var(--gap-md); padding-block: var(--pad-xl) var(--pad-lg); } .punkt b { display: none; } .ava-teod { gap: var(--gap-sm) var(--gap-lg); } }
+
+/* Kiirvalik */
+.kiir { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; gap: var(--gap-lg); align-items: end; padding: var(--pad-xl) var(--serv); background: var(--surface-neutral-subtle); }
+.kiir h2 { align-self: center; }
+.vali { display: grid; gap: var(--gap-xs); font-size: 14px; color: var(--text-muted); }
+.vali select, .vali input, .vali textarea { width: 100%; min-height: 48px; border: 0; border-bottom: 1px solid var(--border-control); background: transparent; color: var(--text-default); font-size: 16px; border-radius: 0; padding: 0; }
+.vali textarea { padding: var(--pad-sm) 0; min-height: 96px; }
+.vali select:focus-visible, .vali input:focus-visible, .vali textarea:focus-visible { outline: 0; border-bottom: 2px solid var(--border-focus); }
+.vali .viga { color: var(--text-error); }
+@media (max-width: 1099px) { .kiir { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kiir h2, .kiir .nupp { grid-column: 1 / -1; } }
+@media (max-width: 599px) { .kiir { grid-template-columns: 1fr 1fr; gap: var(--gap-md); } .kiir .vali:first-of-type { grid-column: 1 / -1; } }
+
+/* Joonis: sama tuba kolmel viisil */
+.muutus { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-xl); align-items: center; }
+.muutus svg { width: 100%; height: auto; display: block; }
+/* Üleminek liigub N-tähe kaldega (35,7 : 50,4), sama nurk mis logos. 47% = kalle pildi kõrguse kohta */
+.tuba { display: grid; overflow: hidden; } .kiht { grid-area: 1 / 1; }
+.kiht-vuuk, .kiht-valgus { clip-path: polygon(-50% 0, -48% 0, -1% 100%, -50% 100%); transition: clip-path 1s cubic-bezier(.6, 0, .2, 1); }
+[data-seis="vuuk"] .kiht-vuuk, [data-seis="valgus"] :is(.kiht-vuuk, .kiht-valgus) { clip-path: polygon(-50% 0, 101% 0, 148% 100%, -50% 100%); }
+.lahi :is(.s-tava, .s-uks, .s-valgus) { opacity: 0; transition: opacity .8s; } .ohk { fill: #F6F5F2; transition: fill .8s; }
+[data-seis="tava"] .s-tava, [data-seis="vuuk"] .s-uks, [data-seis="valgus"] :is(.s-valgus, .s-uks) { opacity: 1; } [data-seis="valgus"] .ohk { fill: #4A4A45; }
+.muutus-parem { display: grid; gap: var(--gap-lg); } .lahivaated { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-md); } .lahivaated figure { margin: 0; display: grid; gap: var(--gap-sm); } .lahivaated figcaption { font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.valikud { display: grid; }
+.valikud button { text-align: left; padding: 12px 0; display: grid; gap: var(--gap-xs); color: var(--text-muted); position: relative; padding-left: var(--pad-xl); }
+.valikud button::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: var(--border-default); transition: background .2s; }
+.valikud button:hover::before { background: var(--border-control); }
+.valikud button[aria-pressed="true"]::before { background: var(--border-strong); }
+.valikud button[aria-pressed="true"] { color: var(--text-default); }
+.valikud button p { max-width: 400px; }
+@media (max-width: 899px) { .muutus { grid-template-columns: 1fr; gap: var(--gap-lg); } .valikud button { padding-block: var(--pad-md); } }
+
+/* Lahendused: galerii fotod on püstised, seepärast on ka ruudud püstised (4:5) */
+.lahendused { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-xl) var(--gap-md); }
+.lahendus { display: grid; gap: var(--gap-md); align-content: start; }
+.lahendus .kuva { overflow: hidden; aspect-ratio: 4 / 5; }
+.lahendus img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.lahendus:hover img { transform: scale(1.03); }
+.lahendus div:last-child { display: grid; gap: var(--gap-xs); }
+.lahendus h3 { font-size: 20px; line-height: 26px; font-weight: 400; letter-spacing: -.02em; } .lahendus:hover h3 { color: var(--text-link); }
+@media (max-width: 899px) { .lahendused { grid-template-columns: 1fr 1fr; gap: var(--gap-lg) var(--gap-md); } .lahendus h3 { font-size: 18px; line-height: 24px; } }
+
+/* Tooted */
+.ruudustik { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-lg) var(--gap-md); }
+@media (max-width: 1099px) { .ruudustik { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (max-width: 799px) { .ruudustik { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-lg) var(--gap-md); } }
+.kaart { display: flex; flex-direction: column; gap: var(--gap-md); position: relative; }
+.kaart .kuva { aspect-ratio: 1; background: var(--surface-neutral-subtle); position: relative; overflow: hidden; display: block; }
+.kaart .kuva img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s; }
+.kaart .kuva .joonis { object-fit: contain; background: #fff; opacity: 0; }
+@media (hover: hover) { .kaart:hover .joonis { opacity: 1; } }
+.kaart .puudub { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-muted); font-size: 14px; text-align: center; padding: var(--pad-lg); }
+.kaart-tekst { display: grid; gap: var(--gap-xs); flex: 1; align-content: start; }
+.kaart-tekst a::after { content: ""; position: absolute; inset: 0; }
+.kaart-tekst .hind { font-weight: 500; }
+.kaart .lisa { position: relative; z-index: 1; align-self: flex-start; min-height: 44px; font-weight: 500; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.kaart .lisa:hover { color: var(--text-link); }
+.pinnad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-md); }
+.pind { display: grid; gap: var(--gap-md); } .pind img { aspect-ratio: 1; width: 100%; object-fit: cover; }
+.pind:hover h3 { color: var(--text-link); } .pind div { display: grid; gap: var(--gap-xs); }
+@media (max-width: 799px) { .pinnad { grid-template-columns: 1fr 1fr; gap: var(--gap-lg) var(--gap-md); } }
+.filtrid { display: flex; flex-wrap: wrap; gap: var(--gap-md) var(--gap-lg); align-items: end; padding-bottom: var(--pad-xl); }
+.filtrid .vali { min-width: 160px; }
+.sakid { display: flex; gap: var(--gap-lg); overflow-x: auto; margin-bottom: var(--gap-lg); scrollbar-width: none; }
+.sakid a { min-height: 44px; display: flex; align-items: center; white-space: nowrap; color: var(--text-muted); font-weight: 500; } .sakid a:hover { color: var(--text-default); } .sakid [aria-current] { color: var(--text-default); }
+.leht-pea { padding: var(--pad-2xl) var(--serv) var(--pad-xl); display: grid; gap: var(--gap-md); max-width: 880px; } @media (max-width: 899px) { .leht-pea { padding-block: var(--pad-xl); } }
+
+/* Tooteleht */
+.toode { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-xl); padding: var(--pad-xl) var(--serv) 0; align-items: start; }
+.galerii { display: grid; gap: var(--gap-md); } .suurpilt { position: relative; width: 100%; max-width: 720px; aspect-ratio: 1; background: var(--surface-neutral-subtle); } .suurpilt img { width: 100%; height: 100%; object-fit: contain; }
+.sirvi { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; background: var(--surface-raised); font-size: 14px; line-height: 20px; } .sirvi button { width: 48px; height: 48px; display: grid; place-items: center; transition: background .15s, color .15s; } .sirvi button:hover { background: var(--surface-action-default); color: var(--text-on-action); } .sirvi button:first-child svg { transform: rotate(180deg); } .sirvi span { min-width: 48px; text-align: center; }
+.pisi { display: flex; gap: var(--gap-sm); flex-wrap: wrap; } .pisi button { width: 72px; height: 72px; border-bottom: 2px solid transparent; padding-bottom: 4px; } .pisi button[aria-pressed="true"] { border-color: var(--border-strong); } .pisi img { width: 100%; height: 100%; object-fit: cover; background: var(--surface-neutral-subtle); }
+.ost { display: grid; gap: var(--gap-lg); position: sticky; top: calc(var(--pais-h) + var(--riba-h) + 32px); } .ost > div { display: grid; gap: var(--gap-sm); }
+.tee { padding: var(--pad-lg) var(--serv) 0; font-size: 14px; line-height: 20px; color: var(--text-muted); } .tee ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; } .tee li { display: flex; align-items: center; min-height: 32px; } .tee li + li::before { content: "/"; margin: 0 var(--gap-sm); } .tee a { min-height: 32px; display: flex; align-items: center; color: var(--text-default); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border-control); } .tee a:hover { color: var(--text-link); text-decoration-color: currentColor; }
+.tee + .leht-pea { padding-top: var(--pad-xl); } .tee + .toode { padding-top: var(--pad-lg); }
+@media (max-width: 899px) { .tee { padding-block: var(--pad-sm); } .tee li, .tee a { min-height: 44px; } .tee + .leht-pea { padding-top: var(--pad-lg); } .tee + .toode { padding-top: 0; } .tee ol { flex-wrap: nowrap; } .tee li { white-space: nowrap; flex: none; } .tee li:last-child { flex: 0 1 auto; min-width: 0; display: block; line-height: 44px; overflow: hidden; text-overflow: ellipsis; } }
+.toonid { display: flex; flex-wrap: wrap; gap: var(--gap-sm) var(--gap-lg); } .toonid button { display: flex; align-items: center; gap: var(--gap-sm); min-height: 44px; border-bottom: 2px solid transparent; } .toonid button[aria-pressed="true"] { border-color: var(--border-strong); }
+.toon { width: 24px; height: 24px; flex: none; box-shadow: inset 0 0 0 1px rgba(20,20,20,.18); display: inline-block; } .toon.ral { background: conic-gradient(#C8102E, #F6A800, #3A7D44, #005A9C, #6A3FA0, #C8102E); }
+.kogus { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg); }
+.ost .t-h2 { text-wrap: balance; }
+.summa { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-md); }
+.andmed { display: grid; } .andmed div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-md); padding: var(--pad-sm) 0; } .andmed dt { color: var(--text-muted); }
+.osta-riba { display: none; }
+@media (max-width: 899px) { .toode { grid-template-columns: 1fr; gap: var(--gap-lg); padding-top: 0; } .suurpilt { width: 100vw; margin-inline: calc(-1 * var(--serv)); max-width: none; } .ost { position: static; } .osta-riba { display: flex; position: fixed; inset: auto 0 0 0; background: var(--surface-raised); border-top: 1px solid var(--border-default); padding: var(--pad-sm) var(--pad-lg); justify-content: space-between; align-items: center; z-index: 20; } .on-toode .proto { padding-bottom: 84px; } }
+
+/* Tarne, sihtrühmad, küsimused */
+.kaks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-xl); align-items: start; } @media (max-width: 899px) { .kaks { grid-template-columns: 1fr; gap: var(--gap-lg); } }
+.tarne { background: var(--surface-neutral-subtle); padding: var(--pad-xl); display: grid; gap: var(--gap-lg); } @media (max-width: 899px) { .tarne { padding: var(--pad-lg); } }
+.rohe { background: var(--surface-brand); color: var(--text-on-brand); margin-top: var(--layout-section); display: grid; grid-template-columns: 1fr 1fr; } .rohe > div { padding: var(--pad-2xl) var(--serv); display: grid; gap: var(--gap-md); align-content: start; justify-items: start; } .rohe p { max-width: 480px; } .rohe .link:hover { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.rohe img { width: 100%; height: 100%; object-fit: cover; min-height: 320px; max-height: 480px; } @media (max-width: 899px) { .rohe { grid-template-columns: 1fr; } .rohe > div { padding-block: var(--pad-xl); } }
+.nupp-hele { --n: var(--surface-raised); color: var(--text-default); } .nupp-hele:hover { --n: var(--surface-brand-subtle); }
+.kkk details { padding: var(--pad-md) 0; } .kkk summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: var(--gap-lg); min-height: 44px; align-items: center; font-size: 20px; letter-spacing: -.02em; } .kkk summary::-webkit-details-marker { display: none; } .kkk summary::after { content: "+"; font-size: 28px; font-weight: 400; } .kkk [open] summary::after { content: "−"; } .kkk p { color: var(--text-muted); max-width: 640px; padding-bottom: var(--pad-lg); }
+
+/* Tellimus ja päring */
+.tell { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-xl); padding: 0 var(--serv); align-items: start; } @media (max-width: 899px) { .tell { grid-template-columns: 1fr; gap: var(--gap-lg); } }
+.rida { display: grid; grid-template-columns: 88px 1fr auto; gap: var(--gap-md); padding: var(--pad-md) 0; } .rida img, .rida .kuva { width: 88px; height: 88px; object-fit: cover; background: var(--surface-neutral-subtle); } .rida > div { display: grid; gap: var(--gap-xs); align-content: start; }
+.mitu { display: inline-flex; align-items: center; } .mitu button { width: 44px; height: 44px; font-size: 20px; } .mitu button:hover { background: var(--surface-neutral-subtle); } .mitu span { min-width: 32px; text-align: center; }
+.vorm { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg) var(--gap-md); } .vorm .lai { grid-column: 1 / -1; } @media (max-width: 599px) { .vorm { grid-template-columns: 1fr; } }
+.raadio { display: flex; flex-wrap: wrap; gap: 0 var(--gap-lg); border: 0; padding: 0; margin: 0; } .raadio legend { font-size: 14px; color: var(--text-muted); padding: 0; } .raadio label { min-height: 44px; display: flex; gap: var(--gap-sm); align-items: center; cursor: pointer; } .raadio input { accent-color: var(--surface-action-default); width: 20px; height: 20px; }
+.teade { position: fixed; right: var(--serv); bottom: var(--pad-2xl); background: var(--surface-inverse); color: var(--text-on-action); padding: var(--pad-lg); display: flex; gap: var(--gap-lg); z-index: 50; } .teade:empty { display: none; } .teade a { text-decoration: underline; text-underline-offset: 3px; } @media (max-width: 899px) { .teade { left: var(--serv); bottom: 80px; justify-content: space-between; } }
+.valmis { padding: var(--pad-2xl) var(--serv); display: grid; gap: var(--gap-lg); max-width: 720px; justify-items: start; }
+
+@media (max-width: 899px) {
+  .libis { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--serv)); padding-inline: var(--serv); scroll-padding-inline: var(--serv); scrollbar-width: none; }
+  .libis .lahendus { flex: 0 0 76vw; scroll-snap-align: start; }
+  .valikud button[aria-pressed="false"] p { display: none; } .valikud button { min-height: 44px; }
+  .filtrid { display: grid; grid-template-columns: 1fr 1fr; } .filtrid .vali { min-width: 0; } .filtrid p { align-self: end; }
+  .tell > *, .vorm > * { min-width: 0; } .rida { grid-template-columns: 64px minmax(0, 1fr) auto; } .rida img, .rida .kuva { width: 64px; height: 64px; } .mitu { margin-left: -14px; }
+  .pinnad .link { white-space: normal; }
+}
+.jalus { background: var(--surface-neutral-subtle); margin-top: var(--layout-section); padding: var(--pad-2xl) var(--serv); display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--gap-lg); } .rohe + .jalus { margin-top: 0; } .jalus svg { height: 23px; width: auto; color: var(--text-brand); } .jalus div { display: grid; align-content: start; } .jalus a, .jalus span { min-height: 32px; display: flex; align-items: center; } .jalus a:hover { text-decoration: underline; text-underline-offset: 3px; } @media (max-width: 899px) { .jalus { grid-template-columns: 1fr 1fr; padding-bottom: 32px; } .jalus > div:first-child { grid-column: 1 / -1; } .jalus a { min-height: 44px; } }
+.proto { background: var(--surface-inverse); color: var(--text-on-action); font-size: 14px; line-height: 20px; padding: var(--pad-md) var(--serv); } .proto a { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Auditi parandused 23.12.2026 */
+.seisulingid { display: flex; flex-wrap: wrap; gap: 0 var(--gap-lg); min-height: 44px; }
+.kaart .kuva .joonis.on-alati { opacity: 1; inset: auto 0 0 auto; width: 50%; height: 50%; object-view-box: inset(16%); }
+a.lisa { display: inline-flex; align-items: center; } .kaart .lisa::after { content: none; }
+.vahe { margin: var(--gap-xl) 0 var(--gap-lg); }
+.viga { color: var(--text-error); } p.viga:empty { display: none; }
+.vali select, .riik-vali select { text-overflow: ellipsis; }
+.teema { display: grid; gap: var(--gap-md); }
+.failid { display: grid; gap: var(--gap-sm); justify-items: start; } .failid .nupp2 { position: relative; cursor: pointer; } .failid input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; } .failid .nupp2:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.failid li { display: flex; align-items: center; gap: var(--gap-md); min-height: 44px; } .failid li span { overflow-wrap: anywhere; }
+.lisa-link { min-height: 44px; font-weight: 500; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; } .lisa-link:hover { color: var(--text-link); }
+.paring-korval { display: grid; gap: var(--gap-md); justify-items: start; } 
+/* Foto on võetud 1,3 kraadi viltu: pöörame sirgeks ja lõikame vannile ja valgusjoonele */
+.paring-korval .kaader { position: relative; overflow: hidden; width: 100%; aspect-ratio: 780 / 845; } .paring-korval .kaader img { position: absolute; width: 179.5%; max-width: none; height: auto; left: -23.1%; top: -124.9%; transform-origin: 40.7% 59.4%; transform: rotate(-1.3deg); }
+.osta-riba > span { display: grid; }
+@media (max-width: 899px) { .punkt span { white-space: normal; max-width: 40vw; } .punkt:last-child span { max-width: none; } .osta-riba .nupp > span { padding-left: var(--pad-lg); } }
+
+/* Hinnapäringu abiline: üks küsimus korraga */
+.abi { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--gap-xl); align-items: start; padding: 0 var(--serv); }
+.abi-kys { display: grid; gap: var(--gap-lg); max-width: 760px; } .abi-q { display: grid; gap: var(--gap-sm); } .abi-q h2:focus { outline: none; } .vorm .abi-q { grid-column: 1 / -1; }
+.abi-rada { display: flex; align-items: center; gap: var(--gap-md); } .abi-rada span { white-space: nowrap; } .abi-rada div { flex: 1; height: 2px; background: var(--border-default); } .abi-rada i { display: block; height: 2px; background: var(--surface-brand); }
+.abi-valikud { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-sm); } .abi-valikud.on-pildid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-md); }
+.abi-valikud button { display: flex; align-items: center; min-height: 56px; padding: var(--pad-md) var(--pad-lg); background: var(--surface-neutral-subtle); text-align: left; font-weight: 500; transition: background .15s, color .15s; }
+.abi-valikud button:hover { background: var(--surface-brand-subtle); } .abi-valikud button[aria-pressed="true"] { background: var(--surface-brand); color: var(--text-on-brand); }
+.on-pildid button { flex-direction: column; align-items: stretch; padding: 0; } .on-pildid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; } .on-pildid span { padding: var(--pad-md); line-height: 22px; }
+.abi-jalg { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-sm) var(--gap-lg); min-height: 48px; }
+.abi-kokku { background: var(--surface-neutral-subtle); padding: var(--pad-xl); display: grid; gap: var(--gap-md); position: sticky; top: calc(var(--pais-h) + var(--riba-h) + 32px); }
+.abi-kokku dl { display: grid; gap: var(--gap-sm); } .abi-kokku dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gap-md); } .abi-kokku dt { grid-column: 1; font-size: 14px; color: var(--text-muted); } .abi-kokku dd { grid-column: 1; overflow-wrap: anywhere; } .abi-kokku dl button { grid-column: 2; grid-row: 1 / 3; }
+.abi-pakub { display: grid; gap: var(--gap-sm); padding-top: var(--pad-lg); } .abi-pakub ul { display: grid; gap: var(--gap-sm); } .abi-pakub li { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--gap-md); align-items: center; } .abi-pakub li > :first-child { grid-row: 1 / 3; width: 56px; height: 56px; object-fit: cover; } .abi-pakub li a { font-weight: 500; line-height: 22px; } .abi-pakub li a:hover { color: var(--text-link); text-decoration: underline; text-underline-offset: 3px; }
+.abi-muu { padding: var(--pad-2xl) var(--serv) 0; display: grid; gap: var(--gap-sm); justify-items: start; }
+@media (max-width: 1099px) { .abi { grid-template-columns: 1fr; } .abi-kokku { position: static; } .abi-kys { max-width: none; } }
+@media (max-width: 599px) { .abi { gap: var(--gap-lg); } .abi-valikud { grid-template-columns: 1fr; } .abi-valikud.on-pildid { grid-template-columns: 1fr 1fr; gap: var(--gap-sm); } .abi-kokku { padding: var(--pad-lg); } }
+
+/* Hinnapäringu kaks teed: valmis joonisega klient ja see, kes alles valib */
+.paringu-tee { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: var(--gap-sm); padding: 0 var(--serv) var(--pad-2xl); }
+.paringu-tee a { display: grid; align-content: start; gap: 4px; padding: var(--pad-md) var(--pad-lg); background: var(--surface-neutral-subtle); transition: background .15s; } .paringu-tee strong { font-weight: 500; } .paringu-tee span { font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.paringu-tee a:hover { background: var(--surface-brand-subtle); } .paringu-tee a[aria-current] { background: var(--surface-brand); color: var(--text-on-brand); } .paringu-tee a[aria-current] span { color: inherit; }
+.failid .nupp2-fail { width: 100%; min-height: 96px; display: flex; align-items: center; justify-content: center; } .failid > .tuhm { order: 1; } .failid > ul { order: 2; width: 100%; }
+@media (max-width: 599px) { .paringu-tee { padding-bottom: var(--pad-xl); } .paringu-tee a { padding: var(--pad-md); } }
+
+/* Tagasi lehe algusesse */
+.ules { position: fixed; right: var(--serv); bottom: 24px; z-index: 19; display: flex; align-items: center; gap: var(--gap-sm); min-height: 48px; padding: 0 var(--pad-lg); background: var(--surface-brand); color: var(--text-on-brand); font-weight: 500; }
+.ules[hidden] { display: none; } .ules:hover { background: var(--surface-action-default, #141414); } .ules:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; } .ules.on-jaga { bottom: 72px; }
+@media (max-width: 899px) { .on-toode .ules { bottom: 96px; } }
+@media print { .ules { display: none; } }
+
+/* Keelelüliti */
+.riik-vali .tuhm { white-space: nowrap; }
+@media (min-width: 1100px) and (max-width: 1439px) { .pais, .pais-nav { gap: var(--space-24, 24px); } .pais-parem { gap: var(--gap-sm); } .pais .otsi { width: 210px; min-width: 0; } .riik-vali select { max-width: 116px; } }
+.keel { min-width: 44px; min-height: 44px; font-weight: 500; font-size: 16px; } .keel:hover { color: var(--text-link); text-decoration: underline; text-underline-offset: 3px; }
+/* Sama pere teised brändid jaluses. Nordhela logo on alati tume, Nordkarmil kanarbik (Nord-pere juhend) */
+.jalus .brandid { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm) var(--gap-xl); padding-top: var(--pad-xl); }
+.jalus .brandid a, .jalus .brandid p { display: flex; align-items: center; gap: var(--gap-md); min-height: 44px; } .jalus .brandid svg { height: 17px; flex: none; }
+.jalus .on-hela svg { color: #141414; } .jalus .on-karm svg { color: #5B3A5E; }
+@media (max-width: 899px) { .jalus .brandid { display: grid; } .jalus .brandid a, .jalus .brandid p { flex-wrap: wrap; } }
+
+/* Pood: tooterühmad on kõrval, telefonis real tabeli kohal */
+.pood { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: var(--gap-lg); padding: 0 var(--serv); align-items: start; }
+.kylg { position: sticky; top: calc(var(--pais-h) + var(--riba-h) + 16px); display: grid; }
+.kylg a { display: flex; justify-content: space-between; align-items: center; gap: var(--gap-sm); min-height: 44px; padding: var(--pad-sm) var(--pad-md); font-weight: 500; line-height: 20px; } .kylg a:hover { background: var(--surface-neutral-subtle); }
+.kylg a > :last-child { font-size: 14px; font-weight: 400; white-space: nowrap; } .kylg b { color: var(--text-link); font-weight: 500; }
+.kylg [aria-current], .kylg [aria-current]:hover { background: var(--surface-brand); color: var(--text-on-brand); } .kylg [aria-current] :is(b, .tuhm) { color: inherit; }
+.pood .ruudustik { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pood .filtrid { padding-bottom: var(--pad-lg); } .pood .vaade { margin-left: auto; }
+.valik2 { display: flex; flex-wrap: wrap; border: 0; margin: 0; padding: 0; } .valik2 legend { font-size: 14px; line-height: 26px; color: var(--text-muted); padding: 0; }
+.valik2 a, .valik2 label span { display: flex; align-items: center; min-height: 48px; padding: 0 var(--pad-lg); background: var(--surface-neutral-subtle); font-weight: 500; cursor: pointer; } .valik2 a:hover, .valik2 label:hover span { background: var(--surface-brand-subtle); }
+.valik2 a[aria-current], .valik2 label input:checked + span { background: var(--surface-action-default); color: var(--text-on-action); }
+.valik2 label { position: relative; } .valik2 input { position: absolute; inset: 0; opacity: 0; margin: 0; } .valik2 input:focus-visible + span { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* Kiirtellimuse tabel */
+.tabel { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.tabel thead th { position: sticky; top: calc(var(--pais-h) + var(--riba-h)); z-index: 5; background: var(--surface-raised); font-size: 14px; line-height: 20px; font-weight: 500; padding: var(--pad-md) var(--pad-sm) var(--pad-md) 0; box-shadow: inset 0 -1px var(--border-strong); vertical-align: bottom; width: 104px; } .tabel thead th:first-child { width: auto; } .tabel .arv { text-align: right; padding-right: 0; }
+.tabel tbody th { font-weight: 400; padding: var(--pad-md) var(--pad-lg) var(--pad-md) 0; vertical-align: top; } .tabel td { padding: var(--pad-md) var(--pad-sm) var(--pad-md) 0; vertical-align: top; }
+.tabel tr[data-toode]:hover, .tabel tr[data-toode]:focus-within { background: var(--surface-neutral-subtle); } .tabel .ryhm th { padding: var(--pad-xl) 0 var(--pad-sm); font-size: 20px; letter-spacing: -.02em; }
+.toode-lahter { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--gap-md); } .toode-lahter img, .pilt0 { width: 48px; height: 48px; object-fit: cover; background: var(--surface-neutral-subtle); }
+.toode-lahter > div { display: grid; justify-items: start; } .toode-lahter a { font-weight: 500; line-height: 22px; } .toode-lahter a:hover { color: var(--text-link); text-decoration: underline; text-underline-offset: 3px; } .toode-info { display: flex; flex-wrap: wrap; gap: 0 var(--gap-md); font-size: 14px; line-height: 22px; } .toode-lahter .lisa-link { min-height: 32px; }
+.on-tarvik .toode-lahter { padding-left: var(--pad-xl); }
+.tabel input { display: block; width: 100%; height: 44px; padding: 0 var(--pad-sm); border: 1px solid var(--border-control); border-radius: 0; background: var(--surface-raised); font-variant-numeric: tabular-nums; } .tabel input::placeholder { color: var(--text-muted); opacity: 1; font-size: 14px; } .tabel input:not(:placeholder-shown) { border-color: var(--surface-brand); background: var(--surface-brand-subtle); font-weight: 500; } .tabel input:focus { outline: 2px solid var(--border-focus); outline-offset: 0; } .tabel input[aria-invalid="true"] { border-color: var(--text-error); background: var(--surface-raised); } .tabel input[aria-invalid="true"] + small { color: var(--text-error); }
+.tabel small { display: block; font-size: 13px; line-height: 20px; color: var(--text-muted); white-space: nowrap; } .tabel .silt { display: none; } .tabel [data-reasumma] { line-height: 44px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Nimekirja kokkuvõte on alati samas kohas */
+.nimekiri { position: fixed; inset: auto 0 0 0; z-index: 20; display: flex; align-items: center; justify-content: flex-end; gap: var(--gap-xl); padding: var(--pad-md) var(--serv); background: var(--surface-raised); border-top: 1px solid var(--border-strong); } .nimekiri p { display: grid; line-height: 22px; } .nimekiri b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.on-kiirtellimus .proto { padding-bottom: 88px; } .on-kiirtellimus .ules, .on-kiirtellimus .ules.on-jaga { bottom: 96px; } .on-kiirtellimus .teade { bottom: 96px; }
+
+/* Nimekirja kleepimine */
+.kleebi { background: var(--surface-neutral-subtle); padding: var(--pad-xl); margin-bottom: var(--gap-lg); display: grid; gap: var(--gap-md); justify-items: start; } .kleebi .vali { width: 100%; } .kleebi .vali textarea { background: var(--surface-raised); padding: var(--pad-md); min-height: 120px; font: 400 16px/24px "IBM Plex Mono", ui-monospace, monospace; }
+.kleebi-teod, .tell-teod { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--gap-lg); } .fail-link { position: relative; display: inline-flex; align-items: center; } .fail-link input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; } .fail-link:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; } .kleebi p:empty { display: none; }
+.leitud { width: 100%; display: grid; gap: var(--gap-xs); } .leitud li { display: grid; grid-template-columns: minmax(0, 1fr) 200px 140px; gap: var(--gap-md); align-items: center; background: var(--surface-raised); padding: var(--pad-sm) var(--pad-md); min-height: 60px; } .leitud li > div { display: grid; line-height: 22px; overflow-wrap: anywhere; } .leitud b { font-weight: 500; } .leitud .arv { text-align: right; } .leitud select { min-height: 44px; min-width: 0; border: 0; border-bottom: 1px solid var(--border-control); background: none; } .leitud .on-puudu { box-shadow: inset 3px 0 var(--text-error); } .leitud .on-puudu > .viga { grid-column: 2 / -1; }
+.eelmine { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--gap-md); padding-bottom: var(--pad-sm); } a.lisa-link { display: inline-flex; align-items: center; }
+
+/* Valitud tooted: kogus kirjutatakse, pikk nimekiri on tihedam */
+.mitu input { width: 72px; height: 44px; text-align: center; border: 1px solid var(--border-control); border-radius: 0; background: none; font-variant-numeric: tabular-nums; } .ral-rida { display: flex; align-items: center; gap: var(--gap-sm); font-size: 14px; } .ral-rida input { height: 44px; width: 160px; border: 0; border-bottom: 1px solid var(--border-control); border-radius: 0; background: none; font-size: 16px; }
+.on-tihe .rida { grid-template-columns: 48px minmax(0, 1fr) auto; padding: var(--pad-sm) 0; } .on-tihe .rida > img, .on-tihe .rida > .kuva { width: 48px; height: 48px; }
+@media (min-width: 1200px) { .on-tihe .rida > div { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gap-md); } .on-tihe .rida > div > * { grid-column: 1; } .on-tihe .rida > div > .mitu { grid-column: 2; grid-row: 1 / 4; align-self: start; } }
+
+@media (max-width: 1199px) { .pood { grid-template-columns: 184px minmax(0, 1fr); } .tabel thead th { width: 88px; } .pood .ruudustik { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899px) {
+  .pood { display: block; }
+  .kylg { top: calc(var(--pais-h) + var(--riba-h)); z-index: 15; display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--serv)) var(--gap-md); padding: var(--pad-sm) var(--serv); background: var(--surface-raised); } .kylg a { white-space: nowrap; flex: none; }
+  .pood .filtrid { display: flex; } .pood .filtrid .vali { min-width: 144px; } .pood .vaade { margin-left: 0; }
+  .tabel, .tabel tbody { display: block; } .tabel thead { display: none; } .tabel tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-sm); padding: var(--pad-lg) 0; } .tabel tr[data-toode]:hover, .tabel tr[data-toode]:focus-within { background: none; }
+  .tabel tbody th { grid-column: 1 / -1; padding: 0; } .tabel td { padding: 0; min-width: 0; } .tabel td.tyhi, .tabel .muu { display: none; } .tabel .silt { display: block; font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tabel input { font-size: 16px; } .tabel .ryhm { padding-bottom: 0; } .tabel td[data-reasumma] { grid-column: 1 / -1; line-height: 24px; } .tabel td[data-reasumma]:empty { display: none; }
+  .toode-lahter { grid-template-columns: 48px minmax(0, 1fr); } .toode-lahter > img, .toode-lahter > .pilt0 { display: block; } .toode-lahter .lisa-link { min-height: 44px; } .on-tarvik .toode-lahter { padding-left: 0; } .tabel .on-tarvik { padding-left: var(--pad-lg); box-shadow: inset 2px 0 var(--surface-brand); }
+  .nimekiri { justify-content: space-between; gap: var(--gap-md); padding: var(--pad-sm) var(--serv); } .nimekiri p:first-child { display: none; } .nimekiri .nupp > span { padding-left: var(--pad-lg); }
+  .kleebi { padding: var(--pad-lg); margin-inline: calc(-1 * var(--serv)); } .leitud li { grid-template-columns: minmax(0, 1fr) auto; } .leitud li > div, .leitud .on-puudu > .viga { grid-column: 1 / -1; }
+}
+
+/* Kiirtellimus lisas menüüsse ühe sõna, seepärast on kitsamas päises tarneriik lühem või ainult lehel */
+@media (min-width: 1100px) and (max-width: 1599px) { .pais, .pais-nav { gap: var(--gap-lg); } .pais-parem { gap: var(--gap-sm); } .pais .otsi { width: 200px; min-width: 0; } .pais .riik-vali .tuhm { display: none; } .riik-vali select { max-width: 116px; } }
+@media (max-width: 1399px) { .pais .riik-vali { display: none; } }
+@media (min-width: 1100px) and (max-width: 1279px) { .pais-nav { gap: var(--space-24, 24px); } .pais .otsi { width: 150px; } }
+@media (max-width: 899px) { .on-kiirtellimus .ules { min-width: 48px; padding: 0; justify-content: center; font-size: 0; gap: 0; } }
+.rida > strong { min-width: 96px; text-align: right; }
+@media (max-width: 419px) { .nimekiri { gap: var(--gap-sm); } .nimekiri .nupp > span { padding-left: var(--pad-md); padding-right: 0; } .nimekiri .nupp > i { width: 70px; } .nimekiri .t-sm { font-size: 13px; line-height: 18px; } }
+/* Telefonis on e-kirja link valitud toodete lehel, ribas on ruumi ühele nupule */
+.nimekiri .nupp2 { margin-right: calc(-1 * var(--gap-lg)); } @media (max-width: 899px) { .nimekiri .nupp2 { display: none; } }
+
+/* Tooteleht: tabel ja püsiv kokkuvõte. Telefonis on all ostunupp, seal on kokkuvõte korvi ikooni taga */
+.ost-teod { display: flex; flex-wrap: wrap; gap: 0 var(--gap-lg); }
+@media (min-width: 900px) { .on-toode:has(.nimekiri:not([hidden])) :is(.ules, .ules.on-jaga, .teade) { bottom: 96px; } .on-toode:has(.nimekiri:not([hidden])) .proto { padding-bottom: 88px; } }
+@media (max-width: 899px) { .on-toode:not(.on-korraga) .nimekiri, .on-korraga .osta-riba { display: none; } }
+/* Vahepealses laiuses läheb rühmade menüü tabeli kohale, muidu jääb toote nimele liiga vähe ruumi */
+@media (min-width: 900px) and (max-width: 1099px) { .pood { display: block; } .kylg { position: static; display: flex; flex-wrap: wrap; margin-bottom: var(--gap-md); } }
+
+/* Ettevõtte otsing ja meelde jäetud andmed */
+.firma { display: grid; gap: var(--gap-xs); justify-items: start; position: relative; } .firma > .vali, .firma-kasi { width: 100%; } .firma-kasi { display: grid; gap: var(--gap-md); }
+.firma-leiud { position: absolute; z-index: 10; top: 76px; left: 0; right: 0; background: var(--surface-raised); border: 1px solid var(--border-strong); max-height: 336px; overflow-y: auto; }
+.firma-leiud li { display: grid; padding: var(--pad-sm) var(--pad-md); cursor: pointer; line-height: 22px; } .firma-leiud b, .firma-valik b { font-weight: 500; } .firma-leiud .t-sm { color: var(--text-muted); } .firma-leiud [aria-selected="true"], .firma-leiud li:hover { background: var(--surface-brand-subtle); }
+.firma-valik, .tuttav { width: 100%; background: var(--surface-brand-subtle); padding: var(--pad-lg); } .firma-valik { display: flex; justify-content: space-between; align-items: start; gap: var(--gap-md); } .firma-valik > div { display: grid; gap: 4px; overflow-wrap: anywhere; } .firma-valik .lisa-link { min-height: 24px; }
+.tuttav { display: grid; gap: var(--gap-sm); } .tuttav .andmed div { grid-template-columns: 96px minmax(0, 1fr); padding: 4px 0; } .tuttav dd { overflow-wrap: anywhere; } .tuttav .andmed dt { color: var(--text-default); }
+.meeles { display: flex; gap: var(--gap-md); align-items: start; cursor: pointer; font-size: 14px; line-height: 22px; } .meeles input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--surface-action-default); }
+
+/* Räägitud tellimus: paneel jääb lahti, kuni klient tooteid sirvib */
+.raagi { position: fixed; z-index: 28; top: var(--pais-h); right: 0; width: 400px; max-height: calc(100dvh - var(--pais-h)); overflow-y: auto; background: var(--surface-raised); border: 1px solid var(--border-default); border-top: 0; padding: var(--pad-lg); display: grid; gap: var(--gap-md); align-content: start; } .raagi[hidden] { display: none; }
+.raagi-pea { display: flex; justify-content: space-between; align-items: center; } .raagi-pea .ikoon { margin-right: -12px; }
+.raagi-mikrofon { display: flex; align-items: center; gap: var(--gap-md); min-height: 64px; padding: 0 var(--pad-lg); background: var(--surface-brand); color: var(--text-on-brand); font-weight: 500; text-align: left; } .raagi-mikrofon[aria-pressed="true"] { background: var(--surface-inverse); color: var(--text-on-action); } .raagi-mikrofon[aria-pressed="true"] svg { animation: raagi 1.2s ease-in-out infinite alternate; } @keyframes raagi { to { opacity: .4; } } @media (prefers-reduced-motion: reduce) { .raagi-mikrofon svg { animation: none !important; } }
+.raagi-elav:empty { display: none; } .raagi form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-md); align-items: end; } .raagi [role="status"] { display: grid; gap: var(--gap-sm); justify-items: start; } .raagi [role="status"]:not(:has(*)) { display: none; } .raagi-lause { overflow-wrap: anywhere; }
+.raagi-read { display: grid; gap: var(--gap-xs); width: 100%; } .raagi-read li { display: grid; gap: 4px; background: var(--surface-brand-subtle); padding: var(--pad-md); line-height: 22px; } .raagi-read b { font-weight: 500; } .raagi-read.on-ootel li { background: var(--surface-neutral-subtle); gap: var(--gap-sm); justify-items: start; } .raagi-read .vali { width: 100%; } .raagi-read select { width: 100%; min-width: 0; }
+@media (max-width: 899px) { .raagi { width: 100%; border-inline: 0; max-height: 72dvh; border-bottom: 1px solid var(--border-strong); } .pais .ikoon { min-width: 40px; } }
+
+/* Mikrofon on sees: roheline riba püsib päise all igal lehel */
+.kuulab { position: sticky; top: var(--pais-h); z-index: 24; display: flex; align-items: center; gap: var(--gap-md); min-height: 56px; padding: var(--pad-sm) var(--serv); background: var(--surface-brand); color: var(--text-on-brand); } .kuulab[hidden] { display: none; } .kuulab svg { flex: none; }
+.kuulab p { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 var(--gap-md); line-height: 22px; } .kuulab strong { font-weight: 500; } .kuulab-elav { opacity: .8; } .kuulab-elav:empty { display: none; }
+.kuulab button { min-height: 44px; font-weight: 500; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; } .kuulab button:hover { text-decoration-thickness: 2px; } .kuulab button:focus-visible { outline-color: currentColor; }
+.kuulab.on-paus { background: var(--surface-neutral-subtle); color: var(--text-default); }
+.kuulab:not(.on-paus) svg, [data-kuulab="1"] .pais [data-raagi="ava"] svg { animation: raagi 1.2s ease-in-out infinite alternate; } [data-kuulab="1"] .pais [data-raagi="ava"] { background: var(--surface-brand); color: var(--text-on-brand); }
+@media (prefers-reduced-motion: reduce) { .kuulab svg, .pais [data-raagi="ava"] svg { animation: none !important; } }
+.nupp2[data-raagi] { gap: var(--gap-sm); } .filtrid .nupp2 { padding-inline: 12px; }
+.raagi-puudub { display: grid; gap: var(--gap-sm); justify-items: start; padding: var(--pad-md); background: var(--surface-neutral-subtle); } .raagi-puudub strong { font-weight: 500; }
+.raagi-vastus { display: grid; gap: var(--gap-sm); justify-items: start; width: 100%; padding: var(--pad-md); background: var(--surface-brand-subtle); } .raagi-vastus ul { display: grid; gap: 4px; } .raagi-vastus .nupp2 { margin-top: var(--gap-xs); }
+.ava-raagi { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); max-width: 520px; } .ava-raagi label { font-weight: 500; } .ava-raagi > div { display: flex; align-items: center; gap: var(--gap-sm); } .ava-raagi input { flex: 1; min-width: 0; min-height: 48px; border: 0; border-bottom: 1px solid var(--border-control); background: none; font: inherit; } .ava-raagi input::placeholder { color: var(--text-muted); opacity: 1; } .ava-raagi input:focus { outline: none; border-bottom: 2px solid var(--border-focus); }
+
+@media (max-width: 899px) { .kuulab { flex-wrap: wrap; gap: 0 var(--gap-md); } .kuulab p { display: contents; } .kuulab strong { flex: 1; } .kuulab p > span { order: 2; flex: 0 0 100%; padding-bottom: 4px; } .kuulab-siin { display: none; } }
+@media (min-width: 1100px) and (max-width: 1199px) { .pais, .pais-nav { gap: var(--gap-md); } .pais .otsi { width: 132px; } }
+
+/* Tooteinfo samal lehel: kaartide ruudustikus täidavad järgmised kaardid rea ja paneel avaneb selle all */
+.ruudustik { grid-auto-flow: dense; } .kaart-info { grid-column: 1 / -1; } [data-info-paneel] { scroll-margin: calc(var(--pais-h) + var(--riba-h) + 16px) 0 104px; }
+.kaart-teod { display: flex; flex-wrap: wrap; gap: 0 var(--gap-lg); } .rea-teod { display: flex; flex-wrap: wrap; gap: 0 var(--gap-md); } .kaart.on-lahti .kuva { outline: 2px solid var(--surface-brand); }
+.info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--gap-lg); padding: var(--pad-lg); background: var(--surface-brand-subtle); font-weight: 400; } .info.on-pildita { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.info-pildid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-sm); align-content: start; } .info-pildid img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #fff; } .info-pildid .on-joonis { grid-column: 1 / -1; aspect-ratio: 4 / 3; object-fit: contain; } .info h4 { margin: 0; }
+.info-tekst { display: grid; gap: var(--gap-sm); align-content: start; } .info .andmed div { padding: 4px 0; } .info .andmed dd { overflow-wrap: anywhere; }
+.info-teod { display: flex; flex-wrap: wrap; gap: var(--gap-sm) var(--gap-lg); align-content: start; } .info-teod form { flex: 1 1 100%; display: grid; gap: var(--gap-md); } .info-teod .viga:empty { display: none; }
+.tabel .info-rida td { padding: 0 0 var(--pad-md); } .tabel .info-rida input { background: none; }
+.info.on-rida { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: var(--gap-sm) var(--gap-lg); } .info.on-rida .info-pildid { grid-row: span 2; } .info.on-rida.on-pildita { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1099px) { .info { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .info:not(.on-rida) .info-teod { grid-column: 1 / -1; } }
+@media (max-width: 699px) { .info, .info.on-pildita, .info.on-rida { grid-template-columns: minmax(0, 1fr); gap: var(--gap-lg); padding: var(--pad-md); } .info:not(.on-rida) .info-teod { order: -1; } .tabel .info-rida { display: block; padding: 0; } .kaart-teod { gap: 0 var(--gap-md); } }
+.suurelt { position: fixed; z-index: 40; width: 320px; height: 320px; object-fit: cover; background: #fff; pointer-events: none; box-shadow: 0 8px 32px rgb(0 0 0 / .24); } .suurelt.on-joonis, .toode-lahter img.on-joonis { object-fit: contain; } .suurelt[hidden] { display: none; }
