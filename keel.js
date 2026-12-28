@@ -3,6 +3,12 @@
    Kliendi kirjutatud tekst on märgitud data-oma ja seda ei tõlgita. Uue eestikeelse lause lisades lisa see ka siia. */
 (() => {
   const EN = {
+    "Telli mitu toodet korraga, saada joonis või nimekiri ja saa pakkumine ettevõtte nimele.": "Order several products at once, send a drawing or a list and get a quote in your company’s name.",
+    "Kirjuta kogus, kleebi nimekiri või ütle tellimus.": "Type a quantity, paste a list or say your order.",
+    "Hinnapäring joonise järgi": "Quote from a drawing",
+    "Edasimüüjale": "For resellers",
+    "Hakka Nordgapi edasimüüjaks.": "Become a Nordgap reseller.",
+    "Ärikliendi valikud": "Options for business customers",
     "Ärikliendile": "For business",
     "Kiirtellimus ärikliendile": "Quick order for business",
     "Peida": "Hide",

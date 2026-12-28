@@ -302,6 +302,7 @@ a.lisa { display: inline-flex; align-items: center; } .kaart .lisa::after { cont
 
 /* Hinnapäringu kaks teed: valmis joonisega klient ja see, kes alles valib */
 .paringu-tee { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: var(--gap-sm); padding: 0 var(--serv) var(--pad-2xl); }
+.paringu-tee.on-kolm { grid-template-columns: repeat(3, minmax(0, 360px)); padding-bottom: var(--pad-xl); } @media (max-width: 899px) { .paringu-tee.on-kolm { grid-template-columns: 1fr; } }
 .paringu-tee a { display: grid; align-content: start; gap: 4px; padding: var(--pad-md) var(--pad-lg); background: var(--surface-neutral-subtle); transition: background .15s; } .paringu-tee strong { font-weight: 500; } .paringu-tee span { font-size: 14px; line-height: 20px; color: var(--text-muted); }
 .paringu-tee a:hover { background: var(--surface-brand-subtle); } .paringu-tee a[aria-current] { background: var(--surface-brand); color: var(--text-on-brand); } .paringu-tee a[aria-current] span { color: inherit; }
 .failid .nupp2-fail { width: 100%; min-height: 96px; display: flex; align-items: center; justify-content: center; } .failid > .tuhm { order: 1; } .failid > ul { order: 2; width: 100%; }
