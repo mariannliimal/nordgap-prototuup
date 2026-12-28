@@ -102,7 +102,7 @@
     if (!kinni) koht.insertAdjacentHTML('afterend', koht.matches('tr') ? infoRida(toode(sku)) : infoKaart(toode(sku), koht.dataset.viimistlus));
     $$('[data-info][aria-expanded]').forEach(b => { const on = b.dataset.info === info; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Peida info' : 'Rohkem infot'; });
     $$('.kaart').forEach(k => k.classList.toggle('on-lahti', k.dataset.kaart === info)); scrollBy(0, koht.getBoundingClientRect().top - y);
-    if (fookus) $('[data-info-ost] select').focus({ preventScroll: true }); else if (kinni && !el.isConnected) $('[data-info]', koht)?.focus({ preventScroll: true });
+    dispatchEvent(new Event('siin')); if (fookus) $('[data-info-ost] select').focus({ preventScroll: true }); else if (kinni && !el.isConnected) $('[data-info]', koht)?.focus({ preventScroll: true });
     const p = $('[data-info-paneel]'); if (p) p.scrollIntoView({ block: 'nearest', behavior: fookus || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   const kaart = (t, toonK) => {
@@ -176,7 +176,7 @@
   const tabel = sisu => `<table class="tabel"><thead><tr><th scope="col">Toode, hind ${kmSilt()}</th>${VEERUD.map(v => `<th scope="col">${v[1]}</th>`).join('')}<th scope="col" class="arv">Summa</th></tr></thead>${sisu}</table>`;
   function ribaSisu() {
     const s = summa(), n = korv.reduce((s, r) => s + r.tk, 0);
-    return `<p><b>Korvis ${korv.length} rida, ${n} tk</b><span class="tuhm t-sm">Tarne lisandub</span></p><p><b>${eur(s.tooted)}</b><span class="tuhm t-sm">${s.maar ? `Käibemaksuta ${eur(s.tooted / (1 + s.maar / 100))}` : 'käibemaksuta'}</span></p>${meiliNupp()}<a class="nupp" href="#/tellimus"><span>Vaata üle ja saada</span><i></i></a>`;
+    return `<p><b>Tellimuses ${korv.length} rida, ${n} tk</b><span class="tuhm t-sm">Tarne lisandub</span></p><p><b>${eur(s.tooted)}</b><span class="tuhm t-sm">${s.maar ? `Käibemaksuta ${eur(s.tooted / (1 + s.maar / 100))}` : 'käibemaksuta'}</span></p>${meiliNupp()}<a class="nupp" href="#/tellimus"><span>Vaata üle ja saada</span><i></i></a>`;
   }
   const nimekirjaRiba = () => `<div class="nimekiri" role="region" aria-label="Sinu nimekiri" ${korv.length ? '' : 'hidden'}>${ribaSisu()}</div>`;
   function sea(sku, i, tk, m) { // lahtri kogus nimekirja. Kui samal tootel on mitu RAL-koodi, muutub esimene rida.
@@ -223,7 +223,7 @@
     const l = kleebi.read, n = l?.filter(korras).length;
     return `<div class="kleebi"><label class="vali">Tootekoodid ja kogused<textarea data-kleebi rows="4" placeholder="ASP60 must 120 m&#10;ASP60-NV must 12 tk&#10;AST22 valge 40">${e(kleebi.tekst)}</textarea></label>
       <p class="tuhm t-sm">Kopeeri read Excelist või e-kirjast. Kui ühikut pole, loeme tükkidena.</p><div class="kleebi-teod"><button type="button" class="nupp2" data-kleebi-loe>Kontrolli nimekirja</button><label class="lisa-link fail-link"><input type="file" data-kleebi-fail accept=".csv,.txt">Ava CSV-fail</label></div><p role="status">${kleebi.teade}</p>
-      ${l?.length ? `<ul class="leitud">${l.map((r, i) => { const t = r.sku && toode(r.sku); return `<li class="${korras(r) ? '' : 'on-puudu'}">${t ? `<div><b>${e(t.nimi.replace(' · ', ', '))}</b><span class="tuhm t-sm"><span data-oma>${t.sku}</span>${r.ral ? `, <span data-oma>${e(r.ral)}</span>` : ''}</span></div><select data-kleebi-toon="${i}" aria-label="Viimistlus, ${t.sku}">${r.h < 0 ? '<option value="-1">Vali viimistlus</option>' : ''}${t.hinnad.map((h, j) => `<option value="${j}" ${j === r.h ? 'selected' : ''}>${e(toonNimi(h))}</option>`).join('')}</select><span class="arv">${r.arv ? `${r.m && t.hinnad[0].mm ? `<span class="tuhm">${nr(r.arv)} m</span> ` : ''}<b>${reaTk(r)} tk</b>` : '<span class="viga">Kogus puudub</span>'}</span>` : `<div><b data-oma>${e(r.rida)}</b></div><span class="viga">Koodi ei leidnud</span>`}</li>`; }).join('')}</ul>${n ? NUPP(`Lisa ${n} rida korvi`, 'type="button" data-kleebi-lisa') : ''}` : ''}</div>`;
+      ${l?.length ? `<ul class="leitud">${l.map((r, i) => { const t = r.sku && toode(r.sku); return `<li class="${korras(r) ? '' : 'on-puudu'}">${t ? `<div><b>${e(t.nimi.replace(' · ', ', '))}</b><span class="tuhm t-sm"><span data-oma>${t.sku}</span>${r.ral ? `, <span data-oma>${e(r.ral)}</span>` : ''}</span></div><select data-kleebi-toon="${i}" aria-label="Viimistlus, ${t.sku}">${r.h < 0 ? '<option value="-1">Vali viimistlus</option>' : ''}${t.hinnad.map((h, j) => `<option value="${j}" ${j === r.h ? 'selected' : ''}>${e(toonNimi(h))}</option>`).join('')}</select><span class="arv">${r.arv ? `${r.m && t.hinnad[0].mm ? `<span class="tuhm">${nr(r.arv)} m</span> ` : ''}<b>${reaTk(r)} tk</b>` : '<span class="viga">Kogus puudub</span>'}</span>` : `<div><b data-oma>${e(r.rida)}</b></div><span class="viga">Koodi ei leidnud</span>`}</li>`; }).join('')}</ul>${n ? NUPP(`Lisa ${n} rida tellimusse`, 'type="button" data-kleebi-lisa') : ''}` : ''}</div>`;
   }
   const kleebiUus = () => { $('#kleebi').innerHTML = kleebi.lahti ? kleebiVaade() : ''; };
   const vajab = () => { const n = kleebi.read.filter(r => !korras(r)).length; kleebi.teade = n ? `${n} rida vajab täpsustamist.` : 'Kõik read on korras.'; };
@@ -261,7 +261,7 @@
     kiirtellimus(_, p) {
       const l = otsi({ pind: p.pind, led: p.led, q: p.q }), P = PINNAD.find(x => x[0] === p.pind);
       const osad = P ? [[P[1], l]] : PINNAD.map(([k, n]) => [n, l.filter(t => t.ryhmad[0] === k)]).filter(x => x[1].length), eelmine = loe('eelmine', []);
-      return `<div class="leht-pea"><h1 class="t-h1">Kiirtellimus</h1><p class="t-lg tuhm">Kirjuta kogus sobiva viimistluse alla. Toode läheb kohe korvi.</p></div><div class="pood">${kylg('kiirtellimus', p)}<div class="pood-sisu">
+      return `<div class="leht-pea"><h1 class="t-h1">Kiirtellimus</h1><p class="t-lg tuhm">Kirjuta kogus sobiva viimistluse alla. Toode läheb kohe tellimusse.</p></div><div class="pood">${kylg('kiirtellimus', p)}<div class="pood-sisu">
         <div class="filtrid"><fieldset class="valik2"><legend>Kogus</legend>${[['tk', 'Tükkides'], ['m', 'Meetrites']].map(x => `<label><input type="radio" name="yhik" value="${x[0]}" ${x[0] === moot ? 'checked' : ''}><span>${x[1]}</span></label>`).join('')}</fieldset><form data-filter>${valik('led', 'LED-kanal', LED, p.led)}</form><button type="button" class="nupp2" data-kleebi-ava aria-expanded="${kleebi.lahti}" aria-controls="kleebi">Kleebi nimekiri</button><button type="button" class="nupp2" data-raagi="ava" aria-controls="raagi" aria-expanded="${document.body.dataset.raagi === '1'}">${MIKROFON}<span>Ütle tellimus</span></button>${vaade('kiirtellimus', p)}</div>
         <div id="kleebi" ${kleebi.lahti ? '' : 'hidden'}>${kleebi.lahti ? kleebiVaade() : ''}</div>
         ${!korv.length && eelmine.length ? `<p class="eelmine"><span>${eelmine.length} rida eelmisest päringust</span><button type="button" class="lisa-link" data-eelmine>Lisa samad tooted</button></p>` : ''}
@@ -288,7 +288,7 @@
         <div><div class="kogus">${t.hinnad[0]?.mm ? '<label class="vali">Vajalik kogupikkus (m)<input name="m" inputmode="decimal" placeholder="näiteks 18"></label>' : ''}<label class="vali">Kogus (tk)<input name="tk" type="number" min="1" max="9999" value="1"></label></div><p class="tuhm t-sm" data-pikkus aria-live="polite"></p></div>
         <div><label class="vali">Tarneriik${riigiValik('riik-toode', true)}</label><p class="summa"><span class="tuhm">Tooted</span><span data-summa></span></p><p class="summa"><span class="tuhm">Eeldatav saatmiskulu</span><span data-saatmine></span></p><p class="summa"><span>Hinnanguline kogusumma</span><strong class="t-h4" data-kokku></strong></p><p class="tuhm t-sm" data-summasilt></p>${NUPP('Lisa tellimusse', 'type="submit"', 'nupp-lai')}<div class="ost-teod"><a class="lisa-link" data-meil-toode href="mailto:sales@nordgap.com">Saada e-postiga</a>${mituKorraga ? `<a class="lisa-link" href="#korraga" data-keri>${sobib.length ? 'Telli koos tarvikutega' : 'Telli mitu viimistlust korraga'}</a>` : ''}</div><p class="tuhm t-sm">Päring ei kohusta ostma. Enne pakkumise saatmist kontrollime saadavust ja tarneaega.</p><a class="link" data-kysi href="#/paring?toode=${t.sku}">Küsi selle toote kohta nõu</a></div></form></div>
       <div class="osta-riba"><span><b class="t-label" data-summa></b><span class="tuhm t-sm" data-riba></span></span>${NUPP('Lisa tellimusse', 'data-osta')}</div>
-      ${mituKorraga ? `<section class="jaotis" id="korraga"><div class="jaotis-pea"><div><h2 class="t-h2">${sobib.length ? 'Telli koos tarvikutega' : 'Telli mitu viimistlust korraga'}</h2><p class="tuhm">Kirjuta kogused, need lähevad kohe korvi.</p></div></div>${tabel(`<tbody>${tabeliRida(t, false)}${sobib.map(x => tabeliRida(x, false)).join('')}</tbody>`)}</section>` : ''}
+      ${mituKorraga ? `<section class="jaotis" id="korraga"><div class="jaotis-pea"><div><h2 class="t-h2">${sobib.length ? 'Telli koos tarvikutega' : 'Telli mitu viimistlust korraga'}</h2><p class="tuhm">Kirjuta kogused, need lähevad kohe tellimusse.</p></div></div>${tabel(`<tbody>${tabeliRida(t, false)}${sobib.map(x => tabeliRida(x, false)).join('')}</tbody>`)}</section>` : ''}
       <section class="jaotis"><div class="kaks"><div style="display:grid;gap:16px"><h2 class="t-h2">Andmed</h2><p class="tuhm">${e(kirjeldus(t))}</p></div><dl class="andmed">${t.andmed.map(a => `<div><dt>${e(a.k === 'Pikkus' && t.hinnad[0]?.mm && !t.hinnad[0].rull ? (t.ryhmad.includes('skirting') ? 'Liistu pikkus' : 'Profiili pikkus') : a.k)}</dt><dd ${a.k === 'Pikkus' ? 'data-pikk' : ''}>${e(a.v.replace(' · ', ', '))}</dd></div>`).join('')}</dl></div></section>
       ${lah ? `<section class="jaotis"><div class="kaks" style="align-items:end"><img src="${pilt(lah.pilt)}" alt="${e(lah.alt)}" loading="lazy" style="width:100%;max-height:560px;object-fit:cover;object-position:${lah.kaader || '50% 50%'}"><div style="display:grid;gap:16px;justify-items:start"><h2 class="t-h2">Ruumis: ${lah.nimi.toLowerCase()}</h2><p class="tuhm">${lah.pikk}</p><a class="link" href="#/lahendus/${lah.id}">Vaata lahendust</a></div></div></section>` : ''}
       ${nimekirjaRiba()}`;
@@ -406,9 +406,29 @@
   }
   let aeg;
   function lisa(sku, h, tk, ral = '') {
+    const oli = JSON.stringify(korv);
     const r = korv.find(r => r.sku === sku && r.h === h && (r.ral || '') === ral); if (r) { r.tk += tk; delete r.m; } else korv.push({ sku, h, tk, ral }); hoia('korv', korv); pais(); varskenda();
-    $('#teade').innerHTML = `<span>${sku}, ${e(toonNimi(toode(sku).hinnad[h]).toLowerCase().replace('ral', 'RAL'))}, ${tk} tk lisatud</span><a href="#/tellimus">Vaata valitud tooteid</a>`; clearTimeout(aeg); aeg = setTimeout(() => $('#teade').innerHTML = '', 5000);
+    naitaLisatud([{ sku, h, tk, ral }]); window.RAAGI?.klopsuga(oli); // ka klõpsuga lisatut saab häälega tagasi võtta
   }
+  /* Kinnitus: toote pilt lendab tellimuse ikooni juurde ja kaart ütleb, mis lisati */
+  const lisatudKast = document.createElement('div'); lisatudKast.className = 'lisatud'; lisatudKast.setAttribute('role', 'status'); document.body.append(lisatudKast);
+  let lisatudAeg; const peidaLisatud = () => { clearTimeout(lisatudAeg); lisatudKast.innerHTML = ''; }, lisatudOota = ms => { clearTimeout(lisatudAeg); lisatudAeg = setTimeout(peidaLisatud, ms); };
+  function naitaLisatud(read) {
+    $('#teade').innerHTML = ''; const kuva = r => { const t = toode(r.sku), f = toonFoto(t, t.hinnad[r.h].k) || t.fotod[0] || t.joonised[0]; return f ? pilt(f, '-s') : ''; }, tkKokku = korv.reduce((s, r) => s + r.tk, 0);
+    lisatudKast.innerHTML = `<div class="lisatud-kaart"><p class="lisatud-pea"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path pathLength="1" d="M6 17l7 7L26 9"/></svg><strong>Lisatud tellimusse</strong></p>
+      <ul>${read.slice(0, 3).map(r => { const t = toode(r.sku), h = t.hinnad[r.h], src = kuva(r); return `<li>${src ? `<img src="${src}" alt="">` : '<i class="pilt0"></i>'}<div><b>${e(t.nimi.replace(' · ', ', '))}</b><span><span data-oma>${r.sku}</span>, <span>${e(toonNimi(h))}</span>${r.ral ? `, <span data-oma>${e(r.ral)}</span>` : ''}</span><span class="lisatud-kogus">${r.tk} tk</span></div></li>`; }).join('')}</ul>
+      <p class="tuhm t-sm">Tellimuses ${korv.length} rida, ${tkKokku} tk</p><div class="lisatud-teod"><a class="nupp2" href="#/tellimus">Vaata tellimust</a><button type="button" class="lisa-link" data-lisatud-sulge>Jätka valimist</button></div></div>`;
+    lisatudOota(7000); const siht = $('#pais a.ikoon'); if (!siht) return; siht.classList.remove('on-lisatud'); void siht.offsetWidth; siht.classList.add('on-lisatud'); setTimeout(() => siht.classList.remove('on-lisatud'), 2600);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    read.slice(0, 3).forEach((r, i) => {
+      const src = kuva(r); if (!src) return; const alt = [TEE.hash.startsWith('#/toode/' + r.sku) && $('#suur'), $(`.kaart[data-kaart="${r.sku}"] .kuva`), $(`tr[data-toode="${r.sku}"] img`)].find(x => { const b = x && x.getBoundingClientRect(); return b && b.width && b.bottom > 80 && b.top < innerHeight; });
+      const a = alt ? alt.getBoundingClientRect() : { left: innerWidth / 2 - 100, top: innerHeight / 2 - 100, width: 200, height: 200 }, b = siht.getBoundingClientRect(), k = Math.min(200, a.width), x = a.left + (a.width - k) / 2, y = Math.max(80, Math.min(innerHeight - k, a.top + (a.height - k) / 2)), dx = b.left + b.width / 2 - x - k / 2, dy = b.top + b.height / 2 - y - k / 2;
+      const p = document.createElement('img'); p.src = src; p.alt = ''; p.className = 'lendab'; Object.assign(p.style, { left: x + 'px', top: y + 'px', width: k + 'px', height: k + 'px' }); document.body.append(p);
+      p.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.06)', opacity: 1, offset: .2 }, { transform: `translate(${dx}px, ${dy}px) scale(.1)`, opacity: .6 }], { duration: 1000, delay: i * 150, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }); setTimeout(() => p.remove(), 1050 + i * 150);
+    });
+  }
+  lisatudKast.addEventListener('mouseenter', () => clearTimeout(lisatudAeg)); lisatudKast.addEventListener('mouseleave', () => lisatudOota(2500)); lisatudKast.addEventListener('focusin', () => clearTimeout(lisatudAeg));
+  lisatudKast.addEventListener('click', ev => { if (ev.target.closest('a, button')) peidaLisatud(); });
 
   /* Hinnapäringu abiline: küsimused ükshaaval. Reeglipõhine, tehisaru taga ei ole. Hinda, tarneaega ega sobivust ta ei luba. */
   const TEADMATA = 'Ei tea veel';
@@ -456,8 +476,8 @@
   const abiUus = keri => { joonista(false); const q = $('#abi-q'); if (keri) { q.focus({ preventScroll: true }); const y = $('.abi').getBoundingClientRect().top; if (y < 0 || y > innerHeight * .6) scrollTo(0, scrollY + y - $('#pais').offsetHeight - 16); } };
   // Jagatav versioon hoiab selle abil vastused alles, kui artefakt uueneb
   // Räägitud tellimus (raagi.js) kasutab sama korvi ja sama reegleid
-  const siinToode = () => { const m = TEE.hash.match(/^#\/toode\/([^?]+)/), t = m && toode(decodeURIComponent(m[1])); return t ? t.sku : ''; };
-  window.POOD = { kirjeldus, kysi: (lisa, sku) => { const u = '#/paring' + (sku ? '?toode=' + sku : ''); abi = { ...uusAbi(), v: { ...abi.v, lisa }, teema: sku || '' }; if (TEE.hash === u) joonista(false); else TEE.hash = u; }, e, IK, nr, toode, toonNimi, loeRida, arvuks, tukke, korv: () => korv, siin: siinToode, toon: () => toon, varv: s => (/\bRAL\b/i.test(s) ? 'ral' : (VARVID.find(x => x[1].test(s)) || [''])[0]), lisa: lisaRida, sea: x => { korv = x; }, mine: h => { TEE.hash = h; }, uuenda: () => { if (TEE.hash.startsWith('#/tellimus')) uuesti(); else { hoia('korv', korv); varskenda(); $$('[data-kylg]').forEach(y => y.innerHTML = kylgArv(y.dataset.kylg)); pais(); } } };
+  const siinToode = () => { const m = TEE.hash.match(/^#\/toode\/([^?]+)/), t = m && toode(decodeURIComponent(m[1])); return t ? t.sku : info; };
+  window.POOD = { kirjeldus, kysi: (lisa, sku) => { const u = '#/paring' + (sku ? '?toode=' + sku : ''); abi = { ...uusAbi(), v: { ...abi.v, lisa }, teema: sku || '' }; if (TEE.hash === u) joonista(false); else TEE.hash = u; }, e, IK, nr, toode, toonNimi, loeRida, arvuks, tukke, korv: () => korv, siin: siinToode, toon: () => { if (TEE.hash.startsWith('#/toode/')) return toon; const v = $('[data-info-ost] select')?.value; return v ? +v : -1; }, lisatud: naitaLisatud, peidaLisatud, pildid: t => [t.joonised[0], t.fotod[0]].filter(Boolean).slice(0, 1).map(f => pilt(f, '-s'))[0] || '', varvid: k => (TOONID.find(x => x[0] === k) || [, , '#F4F4F4'])[2], varv: s => (/\bRAL\b/i.test(s) ? 'ral' : (VARVID.find(x => x[1].test(s)) || [''])[0]), lisa: lisaRida, sea: x => { korv = x; }, mine: h => { TEE.hash = h; }, uuenda: () => { if (TEE.hash.startsWith('#/tellimus')) uuesti(); else { hoia('korv', korv); varskenda(); $$('[data-kylg]').forEach(y => y.innerHTML = kylgArv(y.dataset.kylg)); pais(); } } };
   window.VORM = { saa: () => ({ abi, mustand }), pane: x => { if (x?.abi) { abi = x.abi; mustand = x.mustand || {}; joonista(false); } } };
 
   /* Tagasitee kõigil alamlehtedel: avaleht, ülemine leht, praegune leht */
@@ -513,7 +533,7 @@
     else if (d.kleebiLoe != null) { kleebiLoe(); ($('[data-kleebi-lisa]') || $('[data-kleebi]')).focus(); }
     else if (d.kleebiLisa != null) { // korras read lähevad nimekirja, ülejäänud jäävad parandamiseks alles
       const ok = kleebi.read.filter(korras), jaak = kleebi.read.filter(r => !korras(r)); ok.forEach(r => lisaRida({ ...r, tk: reaTk(r) }));
-      kleebi = { lahti: true, tekst: jaak.map(r => r.rida).join('\n'), read: jaak, teade: `${ok.length} rida lisatud korvi.` }; uuesti('[data-kleebi]');
+      kleebi = { lahti: true, tekst: jaak.map(r => r.rida).join('\n'), read: jaak, teade: `${ok.length} rida lisatud tellimusse.` }; uuesti('[data-kleebi]');
     }
     else if (d.tarvikud) { lahti.has(d.tarvikud) ? lahti.delete(d.tarvikud) : lahti.add(d.tarvikud); uuesti(`[data-tarvikud="${d.tarvikud}"]`); }
     else if (d.meil != null || d.meilToode != null) {
