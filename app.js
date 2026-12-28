@@ -63,7 +63,7 @@
   const riigiValik = (id, silt = false) => `<select id="${id}" data-riik ${silt ? '' : 'aria-label="Tarneriik"'}>${A.riigid.map(r => `<option value="${r.iso}" ${r.iso === riik ? 'selected' : ''}>${e(r.nimi)}</option>`).join('')}</select>`;
 
   /* Päis, menüü, jalus */
-  const NAV = [['#/tooted', 'Tooted'], ['#/kiirtellimus?pind=ceiling', 'Kiirtellimus'], ['#/lahendused', 'Lahendused'], ['#/paring', 'Hinnapäring'], ['#/edasimuujale', 'Edasimüüjatele']];
+  const NAV = [['#/tooted', 'Tooted'], ['#/kiirtellimus?pind=ceiling', 'Ärikliendile'], ['#/lahendused', 'Lahendused'], ['#/paring', 'Hinnapäring'], ['#/edasimuujale', 'Edasimüüjatele']];
   const otsiVorm = () => `<form class="otsi" data-otsi role="search">${IK.otsi}<input type="search" name="q" placeholder="Otsi nime või tootekoodi järgi" aria-label="Otsi nime või tootekoodi järgi"></form>`;
   const keeleNupp = () => `<button class="keel" data-keel="${KEEL.on === 'en' ? 'et' : 'en'}" lang="${KEEL.on === 'en' ? 'et' : 'en'}" data-oma aria-label="${KEEL.on === 'en' ? 'ET, vaata eesti keeles' : 'EN, view in English'}">${KEEL.on === 'en' ? 'ET' : 'EN'}</button>`;
   const MIKROFON = '<svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.75" y="1" width="6.5" height="12" rx="3.25"/><path d="M1.5 10a7.5 7.5 0 0 0 15 0M9 17.5V21"/></svg>';
@@ -80,7 +80,7 @@
   const menyyLahti = on => { $('#menyy').hidden = !on; document.body.style.overflow = on ? 'hidden' : ''; $('#pais').classList.toggle('on-lahti', on); $('#sisu').inert = on; const b = $('.pais-menyy'); b.setAttribute('aria-expanded', on); b.innerHTML = on ? IK.sulge : IK.menyy; b.setAttribute('aria-label', on ? 'Sulge menüü' : 'Menüü'); };
   $('#jalus').innerHTML = `<div>${LOGO}<p class="tuhm" style="margin-top:16px;max-width:360px">Alumiiniumist varjuprofiilid ja põrandaliistud. Tarnime üle Euroopa.</p></div>
     <div><strong class="t-label">Tooted</strong>${PINNAD.map(p => `<a href="#/tooted?pind=${p[0]}">${p[1]}</a>`).join('')}</div>
-    <div><strong class="t-label">Hind ja pakkumine</strong><a href="#/paring">Hinnapäring</a><a href="#/kiirtellimus?pind=ceiling">Kiirtellimus</a><a href="#/tellimus">Valitud tooted</a><a href="#/edasimuujale">Edasimüüjatele</a></div>
+    <div><strong class="t-label">Hind ja pakkumine</strong><a href="#/paring">Hinnapäring</a><a href="#/kiirtellimus?pind=ceiling">Ärikliendile</a><a href="#/tellimus">Valitud tooted</a><a href="#/edasimuujale">Edasimüüjatele</a></div>
     <div><strong class="t-label">Kontakt</strong><a href="mailto:sales@nordgap.com">sales@nordgap.com</a><a href="tel:+37256989780">+372 56 989 780</a><span>PROSPACE OÜ</span></div>
     <div class="brandid"><strong class="t-label">Meie teised brändid</strong><a class="on-hela" href="https://nordhela.com" target="_blank" rel="noopener" aria-label="Nordhela, uksefurnituur, avaneb uues aknas">${BRANDID.hela}<span>Uksefurnituur</span></a><p class="on-karm">${BRANDID.karm}<span>Peitlenguksed</span><span class="tuhm">Tulekul</span></p></div>`;
 
@@ -261,7 +261,7 @@
     kiirtellimus(_, p) {
       const l = otsi({ pind: p.pind, led: p.led, q: p.q }), P = PINNAD.find(x => x[0] === p.pind);
       const osad = P ? [[P[1], l]] : PINNAD.map(([k, n]) => [n, l.filter(t => t.ryhmad[0] === k)]).filter(x => x[1].length), eelmine = loe('eelmine', []);
-      return `<div class="leht-pea"><h1 class="t-h1">Kiirtellimus</h1><p class="t-lg tuhm">Kirjuta kogus sobiva viimistluse alla. Toode läheb kohe tellimusse.</p></div><div class="pood">${kylg('kiirtellimus', p)}<div class="pood-sisu">
+      return `<div class="leht-pea"><h1 class="t-h1">Kiirtellimus ärikliendile</h1><p class="t-lg tuhm">Kirjuta kogus sobiva viimistluse alla. Toode läheb kohe tellimusse.</p></div><div class="pood">${kylg('kiirtellimus', p)}<div class="pood-sisu">
         <div class="filtrid"><fieldset class="valik2"><legend>Kogus</legend>${[['tk', 'Tükkides'], ['m', 'Meetrites']].map(x => `<label><input type="radio" name="yhik" value="${x[0]}" ${x[0] === moot ? 'checked' : ''}><span>${x[1]}</span></label>`).join('')}</fieldset><form data-filter>${valik('led', 'LED-kanal', LED, p.led)}</form><button type="button" class="nupp2" data-kleebi-ava aria-expanded="${kleebi.lahti}" aria-controls="kleebi">Kleebi nimekiri</button><button type="button" class="nupp2" data-raagi="ava" aria-controls="raagi" aria-expanded="${document.body.dataset.raagi === '1'}">${MIKROFON}<span>Ütle tellimus</span></button>${vaade('kiirtellimus', p)}</div>
         <div id="kleebi" ${kleebi.lahti ? '' : 'hidden'}>${kleebi.lahti ? kleebiVaade() : ''}</div>
         ${!korv.length && eelmine.length ? `<p class="eelmine"><span>${eelmine.length} rida eelmisest päringust</span><button type="button" class="lisa-link" data-eelmine>Lisa samad tooted</button></p>` : ''}

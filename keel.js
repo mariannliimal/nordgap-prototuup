@@ -3,6 +3,9 @@
    Kliendi kirjutatud tekst on märgitud data-oma ja seda ei tõlgita. Uue eestikeelse lause lisades lisa see ka siia. */
 (() => {
   const EN = {
+    "Ärikliendile": "For business",
+    "Kiirtellimus ärikliendile": "Quick order for business",
+    "Peida": "Hide",
     "Mida soovid tellida?": "What would you like to order?",
     "Mida soovid veel lisada?": "What else would you like to add?",
     "Ütle toode oma sõnadega. Kui midagi jääb puudu, küsin üle.": "Say the product in your own words. If something is missing, I will ask.",

@@ -218,7 +218,7 @@ Sentence: ${JSON.stringify(lause)}`;
   }
 
   /* Vaade */
-  const kast = document.createElement('section'); kast.className = 'raagi'; kast.id = 'raagi'; kast.hidden = true; kast.setAttribute('role', 'dialog'); kast.setAttribute('aria-modal', 'true'); kast.setAttribute('aria-labelledby', 'raagi-kysimus'); $('#pais').after(kast);
+  const kast = document.createElement('section'); kast.className = 'raagi'; kast.id = 'raagi'; kast.hidden = true; kast.setAttribute('role', 'region'); kast.setAttribute('aria-labelledby', 'raagi-kysimus'); $('#pais').after(kast);
   const riba = document.createElement('section'); riba.className = 'kuulab'; riba.hidden = true; riba.setAttribute('aria-label', 'Ütle tellimus'); kast.after(riba);
   const lyhi = r => `<span data-oma>${r.sku}</span>${[r.toon, r.ral, r.silt].filter(Boolean).map(x => `, <span>${e(x)}</span>`).join('')}`;
   function joonistaRiba() { // näitab igal lehel, et mikrofon on sees ja sirvida saab samal ajal
@@ -267,15 +267,15 @@ Sentence: ${JSON.stringify(lause)}`;
     return { kys: n ? 'Mida soovid veel lisada?' : 'Mida soovid tellida?', abi: P.siin() ? `<span>Vaatad toodet ${P.siin()}.</span> <span>Ütle „lisa see tellimusse“.</span>` : 'Ütle toode oma sõnadega. Kui midagi jääb puudu, küsin üle.', sisu: '', teod: ulevaatesse };
   }
   function joonista() {
-    const f = document.activeElement?.dataset?.raagi, vana = $('[data-raagi-tekst]'), kirjutab = document.activeElement === vana && vana, votiEnne = vana?.dataset.raagiTekst, n = P.korv(), voti = faas + samm;
-    document.body.dataset.raagi = lahti ? '1' : ''; kast.hidden = !lahti; for (const x of document.body.children) if (x !== kast && !/^(SCRIPT|STYLE)$/.test(x.tagName)) x.inert = lahti;
+    const sees = kast.contains(document.activeElement), f = document.activeElement?.dataset?.raagi, vana = $('[data-raagi-tekst]'), kirjutab = document.activeElement === vana && vana, votiEnne = vana?.dataset.raagiTekst, n = P.korv(), voti = faas + samm;
+    document.body.dataset.raagi = lahti ? '1' : ''; kast.hidden = !lahti;
     document.querySelectorAll('[data-raagi="ava"]').forEach(b => b.setAttribute('aria-expanded', lahti)); document.documentElement.dataset.mikrofon = onMikrofon() ? '1' : ''; joonistaRiba(); if (!lahti) return;
     if (faas === 'ulevaade' && !n.length) faas = 'tooted';
     const v = vaade(), pooles = votiEnne === voti ? vana.value : '', mic = onMikrofon() || naidis, SAMMUD = [['tooted', 'Tooted'], ['ulevaade', 'Ülevaade'], ['andmed', 'Andmed ja saatmine']];
     kast.innerHTML = `<div class="raagi-aken"><div class="raagi-pea">
         ${mic ? `<button type="button" class="raagi-mikrofon" data-raagi="kuula" aria-pressed="${kuulab}">${IKOON}<span>${alustab ? 'Käivitan mikrofoni' : naidis ? 'Näidis, mikrofon on väljas' : kuulab ? 'Kuulan' : 'Vajuta ja räägi'}</span></button>` : ''}
         <ol class="raagi-sammud">${SAMMUD.map(x => `<li ${x[0] === faas ? 'aria-current="step"' : ''}>${x[1]}</li>`).join('')}</ol>
-        ${kuulab && !naidis ? nupp('sirvi', 'Sirvi tooteid', 'raagi-link') : ''}<button type="button" class="ikoon" data-raagi="sulge" aria-label="Sulge">${P.IK.sulge}</button></div>
+        ${kuulab && !naidis ? nupp('sirvi', 'Peida', 'raagi-link') : ''}<button type="button" class="ikoon" data-raagi="sulge" aria-label="Sulge">${P.IK.sulge}</button></div>
       <div class="raagi-keha"><p class="raagi-kuulsin"><span data-raagi-elav data-oma aria-hidden="true">${e(elav)}</span>${tekst && faas !== 'andmed' ? `<span class="raagi-lause"><span>Kuulsin:</span> <span data-oma>„${e(tekst)}“</span></span>` : ''}</p>
         <div role="status"><h2 class="t-h2" id="raagi-kysimus" tabindex="-1">${v.linnuke ? '<svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path pathLength="1" d="M6 17l7 7L26 9"/></svg>' : ''}<span>${v.kys}</span></h2>
         ${alustab ? '<p class="raagi-abi">Luba mikrofon, kui brauser küsib.</p>' : v.abi ? `<p class="raagi-abi">${v.abi}</p>` : ''}${viga || teade && teade !== OOTAB ? `<p class="raagi-viga">${viga || teade}</p>` : ''}</div>
@@ -285,10 +285,10 @@ Sentence: ${JSON.stringify(lause)}`;
         <p class="raagi-tuhm">${n.length ? `<span>Tellimuses ${n.length} rida, ${n.reduce((s, x) => s + x.tk, 0)} tk</span> ` : ''}<span>${ai ? 'AI võib eksida. Vaata read enne saatmist üle.' : 'Prototüüp mõistab lihtsaid lauseid. Päris lehel loeb neid AI.'}</span></p></div></div>`;
     parandus = '';
     if (kirjutab) { const x = $('[data-raagi-tekst]'); x.focus({ preventScroll: true }); x.setSelectionRange?.(x.value.length, x.value.length); } else if (f) kast.querySelector(`[data-raagi="${f}"]`)?.focus({ preventScroll: true });
-    if (!kast.contains(document.activeElement)) $('#raagi-kysimus').focus({ preventScroll: true });
+    if (sees && !kast.contains(document.activeElement)) $('#raagi-kysimus').focus({ preventScroll: true }); // lehel sirvija fookust paneel ei võta
   }
-  function fookus() { if (!lahti) return; $('.raagi-keha').scrollTop = 0; if (document.activeElement !== $('[data-raagi-tekst]')) $('#raagi-kysimus').focus({ preventScroll: true }); }
-  function ava(on) { lahti = on; if (on) paus = false; else if (faas === 'andmed') faas = 'ulevaade'; joonista(); if (on) fookus(); else document.querySelector('#pais [data-raagi="ava"]')?.focus(); }
+  function fookus(sisse) { if (!lahti) return; $('.raagi-keha').scrollTop = 0; if (sisse || kast.contains(document.activeElement) && document.activeElement !== $('[data-raagi-tekst]')) $('#raagi-kysimus').focus({ preventScroll: true }); }
+  function ava(on) { lahti = on; if (on) paus = false; else if (faas === 'andmed') faas = 'ulevaade'; joonista(); if (on) fookus(true); else if (kast.contains(document.activeElement) || document.activeElement === document.body) document.querySelector('#pais [data-raagi="ava"]')?.focus(); }
   function tapsustatud(i) { const r = ootel[i]; if (korras(r)) { ootel.splice(i, 1); taida([r]); viimane = r.sku; } joonista(); fookus(); }
 
   document.addEventListener('click', ev => {
